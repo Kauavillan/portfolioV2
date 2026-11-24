@@ -38,3 +38,14 @@ Intro/fly-in (T27). Final names/aesthetics may diverge from the reference — **
 - Composition was tuned from screenshots: scene centred in the free band between the text column and the nav rail on desktop (star at NDC x ≈ +.15…+.5), centred behind the text on mobile (NDC x ≈ 0, fov 58, film offset 0). Tier `setQuality` gives the star one more octave than the sky.
 - **All shaders, geometries, names and numbers are original** (nothing copied from the reference; the F18 numbers were only a starting point and were changed).
 - **Not verified:** 60 fps on a real GPU at the medium tier. The load is modest (≈ 30 draw calls, ≈ 66 k triangles per frame) but it can only be measured on hardware (T34).
+
+## Follow-up — star and rings rework (2026-11-24)
+The first version looked flat next to the reference: a pale cream star with crimson blotches, rings that only spun in their own plane (so, from the front, three concentric circles) and navy-looking metal. Reworked in `scenes/core.ts`, `shaders/plasma.ts` and `util/texture.ts`:
+- **Rings:** three thin rings (tube 0.10–0.16) on very different planes. Each has a resting tilt, a per-axis angular velocity and, for the outer one, a sinusoidal sway, so the apparent ellipses open, close and cross; the pose is a pure function of `t` (no accumulated state). A hairline emissive twin rides inside each one. The 96 ticks are children of the outer ring and tumble with it; they stand on its outer edge, every 8th longer.
+- **Light:** a warm `PointLight` at the star (range 80, so it never reaches the next scene). It lives in `group` and the region has no `fade`, so it is never hidden or removed (light count is part of every lit material's shader program). The metals use `envMapIntensity` > 1 and the light puts the glints on them.
+- **Moons:** two small spheres on tilted circular orbits replace the dots that rode the rings.
+- **Star shader:** a saturated rust → ember → amber ramp kept low on purpose (ACES bleaches anything near 1.0 to cream), three layers of detail (domain-warped convective cells, a thin vein network from ridged noise, fine granulation) plus latitude shear, and a wide fresnel that burns only the limb to near-white. `uHeat` still brightens it on Home.
+- **Halo:** `createRadialGradientTexture` (a coloured radial gradient computed in JS, no canvas) replaces the white glow tinted by the sprite colour; its opacity pulses slowly.
+- **Station:** `(0, 4, 44)`, `offset −9` (was `(0, 6, 60)`, `−6`) so the star fills about as much of the frame as the reference's, with the ring sweep reaching the right edge.
+- Still original code: structure and values were chosen from what the reference *looks like and does*, not copied from it.
+

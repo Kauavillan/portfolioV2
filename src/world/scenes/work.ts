@@ -7,6 +7,8 @@ import {
   LineDashedMaterial,
   Vector3,
   type Camera,
+  type Material,
+  type Object3D,
   type Texture,
 } from "three";
 import type { WorldProject } from "@data/types";
@@ -25,12 +27,17 @@ const HOVER_EASE = 0.12;
 /** Camera displacement from an artifact's centre: the same head-on shot for every project. */
 const CAMERA_OFFSET = new Vector3(-6, 3, 52);
 /**
- * Artifacts dissolve with distance (full size within `FADE_NEAR`, gone beyond
- * `FADE_FAR`): the camera sees the one it is at, and the next one materializes as
- * it approaches, instead of five fogged silhouettes stacked down the corridor.
+ * The corridor is one scene, like every other section's: while the camera is in it
+ * (within `FADE_NEAR` of the NEAREST artifact) every artifact stands at its own place
+ * at full size, not just the one in focus and the next. Only when the camera leaves
+ * does the whole corridor dissolve (gone beyond `FADE_FAR`), so it never clutters the
+ * scenes before and after it. The entry station is 81 units from the first artifact,
+ * every project station 52 from its own.
  */
-const FADE_NEAR = 70;
-const FADE_FAR = 135;
+export const FADE_NEAR = 100;
+export const FADE_FAR = 160;
+/** Opacity of the dashed line at full presence. */
+const LINE_OPACITY = 0.35;
 
 /**
  * Where project `i` floats: a line receding along −Z that wanders sideways and
@@ -38,6 +45,20 @@ const FADE_FAR = 135;
  */
 export function projectCenter(i: number, out = new Vector3()): Vector3 {
   return out.set(48 + Math.sin(1.7 * i) * 14, -6 + Math.cos(1.3 * i) * 6, -300 - 80 * i);
+}
+
+/**
+ * Opts everything under `root` out of the scene fog. Called while the region is built,
+ * before the first compile, so no shader is ever rebuilt for it.
+ */
+function unfog(root: Object3D): void {
+  root.traverse((object) => {
+    const { material } = object as { material?: Material | Material[] };
+    if (!material) return;
+    for (const m of Array.isArray(material) ? material : [material]) {
+      if ("fog" in m) m.fog = false; // basic, standard, points, line and shader materials have it
+    }
+  });
 }
 
 interface WorkOptions {
@@ -93,6 +114,9 @@ export function createWorkRegion(options: WorkOptions): WorkRegion {
     holder.traverse((object) => {
       object.userData.projectId = project.id;
     });
+    // Far artifacts must read as objects, not as the dark silhouettes the scene fog
+    // (tuned for what is within a few hundred units) makes of them.
+    unfog(holder);
     group.add(holder);
     const stationKey = projectStation(project.id);
     entries.push({ id: project.id, stationKey, artifact, holder, h: 0 });
@@ -122,7 +146,7 @@ export function createWorkRegion(options: WorkOptions): WorkRegion {
   });
 
   // ── The dashed line through every centre ───────────────────────────────
-  let line: Line | null = null;
+  let line: Line<BufferGeometry, LineDashedMaterial> | null = null;
   if (centers.length >= 2) {
     // A lead-in point behind the first artifact makes the line visible from the entry station.
     const lead = centers[0].clone().add(new Vector3(-4, 2, 90));
@@ -134,10 +158,11 @@ export function createWorkRegion(options: WorkOptions): WorkRegion {
         dashSize: 1.2,
         gapSize: 2.4,
         transparent: true,
-        opacity: 0.35,
+        opacity: LINE_OPACITY,
       }),
     );
     line.computeLineDistances();
+    unfog(line);
     group.add(line);
   }
 
@@ -167,17 +192,24 @@ export function createWorkRegion(options: WorkOptions): WorkRegion {
 
     update(t, _active, dt, stationKey) {
       const k = reduced ? 1 : perFrameRate(HOVER_EASE, dt);
+      // One factor for the whole corridor, from the NEAREST artifact: they all show
+      // together (each scaled about its own centre) or none does.
+      let nearest = Infinity;
+      for (const entry of entries) {
+        nearest = Math.min(nearest, options.camera.position.distanceTo(entry.holder.position));
+      }
+      const fade = distanceFade(nearest, FADE_NEAR, FADE_FAR);
+      const shown = !options.cull() || fade > FADE_FLOOR;
       for (const entry of entries) {
         entry.h += ((entry.id === hoverId ? 1 : 0) - entry.h) * k;
-        const fade = distanceFade(
-          options.camera.position.distanceTo(entry.holder.position),
-          FADE_NEAR,
-          FADE_FAR,
-        );
         entry.holder.scale.setScalar(fade * (1 + HOVER_SCALE * entry.h));
-        entry.holder.visible = !options.cull() || fade > FADE_FLOOR;
+        entry.holder.visible = shown;
         // The artifact animates fully only while ITS station is the one in focus.
         entry.artifact.update(t, entry.stationKey === stationKey, dt);
+      }
+      if (line) {
+        line.material.opacity = LINE_OPACITY * fade;
+        line.visible = shown;
       }
     },
 

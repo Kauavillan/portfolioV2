@@ -62,3 +62,37 @@ export function createGlowTexture(size = 128): DataTexture {
   texture.needsUpdate = true;
   return texture;
 }
+
+/** One stop of a radial gradient: `at` 0 = centre → 1 = edge; rgb 0–255, alpha 0–1. */
+export type GradientStop = readonly [at: number, r: number, g: number, b: number, a: number];
+
+/**
+ * A coloured radial gradient (for a star's halo), piecewise-linear between the
+ * stops and computed in JS like `createGlowTexture`. Stops must be ascending in
+ * `at`; the last one should have alpha 0 so the sprite has no visible edge.
+ */
+export function createRadialGradientTexture(stops: readonly GradientStop[], size = 256): DataTexture {
+  const data = new Uint8Array(size * size * 4);
+  const half = (size - 1) / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const d = Math.min(1, Math.hypot(x - half, y - half) / half);
+      let k = 1;
+      while (k < stops.length - 1 && stops[k][0] < d) k++;
+      const [d0, r0, g0, b0, a0] = stops[k - 1];
+      const [d1, r1, g1, b1, a1] = stops[k];
+      const f = d1 > d0 ? Math.min(1, Math.max(0, (d - d0) / (d1 - d0))) : 1;
+      const i = (y * size + x) * 4;
+      data[i] = Math.round(r0 + (r1 - r0) * f);
+      data[i + 1] = Math.round(g0 + (g1 - g0) * f);
+      data[i + 2] = Math.round(b0 + (b1 - b0) * f);
+      data[i + 3] = Math.round((a0 + (a1 - a0) * f) * 255);
+    }
+  }
+  const texture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
+  texture.colorSpace = SRGBColorSpace;
+  texture.magFilter = texture.minFilter = LinearFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return texture;
+}
