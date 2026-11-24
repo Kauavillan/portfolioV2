@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { PROFILE } from "@data/profile";
-import LanguageSelector from "@components/items/LanguageSelector";
+import LanguageSwitch from "@components/items/LanguageSwitch";
 import MenuToggle from "./MenuToggle";
 import styles from "@styles/Hud.module.scss";
 
@@ -27,7 +27,7 @@ export default function Hud() {
           <a className={`btn btn-solar ${styles.cta}`} href="#contact">
             {t("cta")}
           </a>
-          <LanguageSelector />
+          <LanguageSwitch />
           <MenuToggle />
         </div>
       </header>

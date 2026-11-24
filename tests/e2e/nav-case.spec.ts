@@ -71,8 +71,57 @@ test("the case image is served as AVIF/WebP at a fitting size", async ({ page })
   expect(url).toMatch(/\/img\/projects\/deepquiz-\d+\.(avif|webp)$/);
 });
 
-test("the language switch keeps the page (en → pt)", async ({ page }) => {
-  await ready(page);
-  await page.goto("/pt");
-  await expect(page.locator("html")).toHaveAttribute("lang", "pt");
+const SWITCH = 'header [role="group"]';
+const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!;
+
+test("the language switch has a fixed size: hovering or focusing it moves nothing", async ({ page }) => {
+  await ready(page, "/#work");
+  const watched = [SWITCH, 'header a[href="#contact"]', 'header a[href="#home"]'];
+  const before = await Promise.all(watched.map((s) => box(page, s)));
+
+  await page.locator(`${SWITCH} button[lang="pt"]`).hover();
+  await page.waitForTimeout(500); // longer than any hover transition
+  expect(await Promise.all(watched.map((s) => box(page, s)))).toEqual(before);
+
+  await page.locator(`${SWITCH} button[lang="pt"]`).focus();
+  await page.waitForTimeout(500);
+  expect(await Promise.all(watched.map((s) => box(page, s)))).toEqual(before);
+  // Same height as the CTA it sits next to.
+  expect(before[0].height).toBe(before[1].height);
+});
+
+test("switching language keeps the route and the hash, there and back", async ({ page }) => {
+  await ready(page, "/#work");
+  const current = () => page.locator(`${SWITCH} [aria-current="true"]`).getAttribute("lang");
+  await expect.poll(current).toBe("en");
+
+  await page.locator(`${SWITCH} button[lang="pt"]`).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt", { timeout: 20_000 });
+  await expect.poll(() => page.evaluate(() => location.pathname + location.hash)).toBe("/pt#work");
+  await expect.poll(current).toBe("pt");
+
+  // pt → en goes through the proxy redirect that drops the hash: it must come back.
+  await page.locator(`${SWITCH} button[lang="en"]`).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en", { timeout: 20_000 });
+  await expect.poll(() => page.evaluate(() => location.pathname + location.hash)).toBe("/#work");
+  await expect.poll(current).toBe("en");
+});
+
+test("switching language from the keyboard keeps the focus on the switch", async ({ page }) => {
+  await ready(page, "/pt#skills");
+  await page.locator(`${SWITCH} button[lang="en"]`).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en", { timeout: 20_000 });
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute("lang") ?? null), { timeout: 10_000 })
+    .toBe("en");
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe("#skills");
+});
+
+test("pressing the language that is already selected does nothing", async ({ page }) => {
+  await ready(page, "/#work");
+  await page.locator(`${SWITCH} button[lang="en"]`).click();
+  await page.waitForTimeout(900); // past the point where a navigation would have fired
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  expect(await page.evaluate(() => location.pathname + location.hash)).toBe("/#work");
 });

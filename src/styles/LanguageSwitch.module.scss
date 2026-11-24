@@ -1,0 +1,89 @@
+@use "./mixins" as *;
+
+// Language switch (segmented control). Same family as the other HUD controls:
+// glass pill, strong hairline, 48px tall like the CTA and the Menu button, mono
+// label like the nav rail, `--star` as the "you are here" colour.
+//
+// The size is fixed by `--seg` × the number of languages, so hovering, focusing
+// or switching never moves a neighbour. The only thing that animates is the
+// thumb's `transform` (and a colour cross-fade): nothing triggers layout.
+.root {
+  --seg: 44px; // width of one language slot
+  --inset: 3px; // breathing room between the track and the thumb
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count, 2), var(--seg));
+  flex-shrink: 0;
+  height: var(--tap);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  transition:
+    border-color 0.25s var(--ease),
+    background-color 0.25s var(--ease);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--star);
+      background: color-mix(in srgb, var(--star) 8%, var(--glass));
+    }
+  }
+}
+
+// Slides under the labels. `--i` is the index of the selected language, set
+// inline (so the server HTML is already right: no slide on first paint).
+.thumb {
+  position: absolute;
+  top: var(--inset);
+  bottom: var(--inset);
+  left: var(--inset);
+  width: calc(var(--seg) - 2 * var(--inset));
+  border-radius: var(--radius-pill);
+  background: var(--star);
+  transform: translateX(calc(var(--i, 0) * var(--seg)));
+  transition: transform var(--slide, 450ms) var(--ease-out-expo);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.option {
+  position: relative; // above the thumb
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-family: var(--ff-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: color 0.3s var(--ease);
+
+  // The ring traces the thumb's outline instead of floating outside the pill.
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--inset));
+  }
+
+  @media (hover: hover) {
+    &:hover:not([aria-current="true"]) {
+      color: var(--star);
+    }
+  }
+
+  // Over the star-coloured thumb (ink on star: 16.9:1).
+  &[aria-current="true"] {
+    color: var(--ink);
+  }
+}
+
+// Reduced motion: the thumb lands at once (no travel); only the colours fade.
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+}
