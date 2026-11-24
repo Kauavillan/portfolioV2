@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/blob-report/
 
 # next.js
 /.next/
@@ -32,6 +35,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# …except the template, which holds names only
+!.env.example
 
 # vercel
 .vercel
@@ -42,3 +47,6 @@ next-env.d.ts
 
 # local vscode settings
 .vscode
+
+# Test results
+/test-results

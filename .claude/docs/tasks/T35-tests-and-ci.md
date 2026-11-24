@@ -31,11 +31,11 @@ Today there are no tests and no CI. Build a **proportionate** net: unit tests of
 100% coverage: do not test shaders/scenes pixel by pixel.
 
 ## Acceptance criteria
-- [ ] `npm test` runs the unit tests in < ~30 s and passes; it fails when a rule is broken (mutating a constant in `quality.ts` breaks a test).
-- [ ] Local e2e (`npx playwright test`) passes; trace/screenshot on failures.
-- [ ] CI green on PR; fails if lint, types, tests or build break.
-- [ ] i18n parity breaks CI when a key is missing.
-- [ ] README documents `npm test` and how to run e2e.
+- [x] `npm test` runs the unit tests in < ~30 s and passes; it fails when a rule is broken (mutating a constant in `quality.ts` breaks a test). *(109 tests in ~0.3 s; mutating `slowAvgMs` in `quality.ts` fails 3)*
+- [x] Local e2e (`npx playwright test`) passes; trace/screenshot on failures. *(`PW_CHANNEL=chrome npx playwright test`; trace and screenshot on failure)*
+- [ ] CI green on PR; fails if lint, types, tests or build break. *(`.github/workflows/ci.yml` is written — verify, then run bundle check and e2e — but **nothing has been pushed**, so it has not run)*
+- [x] i18n parity breaks CI when a key is missing. *(`tests/unit/i18n.test.ts` runs the same checks as `npm run check:i18n`)*
+- [x] README documents `npm test` and how to run e2e. *(README)*
 
 ## Technical notes
 - Keep pure logic **out of** files that import `three`/`window` (that is why `quality.ts` and `rig-math.ts` are separate).

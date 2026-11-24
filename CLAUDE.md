@@ -8,54 +8,65 @@ Personal portfolio of **Kauã Villa Nova**, bilingual (pt/en), built with **Next
 
 The `v3` branch is being migrated from a classic 2D sections site to an **explorable 3D portfolio**: scrolling flies the camera through a three.js world, with a HUD, a cinematic intro, procedural audio and per-project "case files" — the same system as the reference site <https://2k-aakaash.vercel.app>.
 
-> **Status (2026-11-24): Milestones M1 (T01–T14, the 2D shell), M2 (T15–T20, the 3D vertical slice), M3 (T21–T26, the full world) and M4 (T27–T29, intro and sound) are implemented.** The site is complete without 3D (it is also the `no-webgl` fallback); on top of it a lazy three.js world renders all six scenes — a plasma-star **home**, an iris-and-lens **about**, five procedural project **artifacts** along a dashed line (**work**), a **skills** constellation the chips light up, a **journey** helix with a comet and a contact **portal** — with the camera flying between them as you scroll. Project objects respond to hover and click/tap (they open the case file), and bloom is loaded on demand on the high tier only. A first visit opens with a **cinematic intro** (overlay → camera fly-in → the name rises letter by letter; skippable), and a bottom-right **sound control** turns on procedural, spatial audio (off by default; the audio graph is a lazy chunk fetched only when sound is first turned on). **Not started:** release work (M5). M1 was built with default content decisions and `TODO(content)` placeholders — see `.claude/docs/CONTENT.md` §7. The plan is in `.claude/docs/`.
+> **Status (2026-11-24): all five milestones are implemented — M1 (T01–T14, the 2D shell), M2 (T15–T20, the 3D vertical slice), M3 (T21–T26, the full world), M4 (T27–T29, intro and sound) and M5 (T30–T36, release engineering).** What is left is **T37 — publishing**, which needs the owner's accounts, secrets and real devices: it is prepared in [`.claude/docs/DEPLOY.md`](.claude/docs/DEPLOY.md) (env vars, real-device checklist, smoke test, rollback). The site is complete without 3D (it is also the `no-webgl` fallback); on top of it a lazy three.js world renders six scenes — a plasma-star **home**, an iris-and-lens **about**, five procedural project **artifacts** along a dashed line (**work**), a **skills** constellation the chips light up, a **journey** helix with a comet and a contact **portal** — with the camera flying between them as you scroll. Project objects respond to hover and click/tap (they open the case file), bloom loads on demand on the high tier only, a first visit opens with a **cinematic intro**, and a bottom-right **sound control** turns on procedural, spatial audio (off by default; the audio graph is a lazy chunk). M5 added per-language SEO/PWA (OG card, JSON-LD, manifest, sitemap), pre-optimised AVIF/WebP images, a hardened contact API, a measured accessibility/performance/leak audit (`.claude/docs/PERFORMANCE.md`), Vitest + Playwright + GitHub Actions, and the removal of the legacy code. Some content is still `TODO(content)` placeholders — see `.claude/docs/CONTENT.md` §7.
 
 ## Documentation (read in whatever order you need)
 
 | File | Purpose |
 |---|---|
-| [`.claude/docs/TASKS.md`](.claude/docs/TASKS.md) | **Backlog** (37 tasks, 5 milestones, dependencies, DoD). Start here |
+| [`.claude/docs/TASKS.md`](.claude/docs/TASKS.md) | **Backlog** (37 tasks, 5 milestones, dependencies, DoD, results per acceptance criterion). Start here |
 | [`.claude/docs/tasks/T*.md`](.claude/docs/tasks/) | One task = one file (goal, scope, acceptance criteria, notes) |
 | [`.claude/docs/REFERENCE-ANALYSIS.md`](.claude/docs/REFERENCE-ANALYSIS.md) | Functional spec of the reference: 37 features `F01`–`F37` with measured parameters |
 | [`.claude/docs/ARCHITECTURE.md`](.claude/docs/ARCHITECTURE.md) | Target architecture in Next, contracts, ADRs, budgets, fallbacks |
-| [`.claude/docs/GAP-ANALYSIS.md`](.claude/docs/GAP-ANALYSIS.md) | What exists vs. what is missing; lint/tsc baseline; pre-existing problems |
+| [`.claude/docs/GAP-ANALYSIS.md`](.claude/docs/GAP-ANALYSIS.md) | Where the project started; the pre-existing problems P1–P8 (all resolved) |
+| [`.claude/docs/PERFORMANCE.md`](.claude/docs/PERFORMANCE.md) | **Measured** bundle, load, FPS, leaks, Lighthouse and contrast numbers (T33/T34) |
+| [`.claude/docs/DEPLOY.md`](.claude/docs/DEPLOY.md) | Deploy, rollout and rollback (T37) |
 | [`.claude/docs/CONTENT.md`](.claude/docs/CONTENT.md) | Content that depends on the owner: pending decisions, checklists, data model |
 
 ## Stack
 
-| | Today (after M1) | Target |
+| | Current | Notes |
 |---|---|---|
 | Framework | Next 16.1.1 (lockfile), React 19.2 | same |
 | i18n | `next-intl` 4 (`en` default, `pt`, `as-needed` prefix, `src/proxy.ts`) | same |
 | Styling | ✅ SCSS Modules + CSS custom properties (`_tokens.scss`); Unbounded/Manrope/JetBrains Mono via `next/font/google` | same |
-| Animation | ✅ `gsap` + ScrollTrigger (reveals). `motion`/`framer-motion` only in the unused `Motion.tsx` (T36) | same |
-| Scroll | ✅ `lenis` driven by the GSAP ticker. `react-scroll` is installed but no longer imported (T36) | same |
-| 3D / audio | ✅ `three@0.187.0`, imperative, lazy (`src/world`, 163 KB gzip in two chunks — three 63 + engine 100 — loaded after idle; bloom adds < 8 KB gzip in a few more chunks, high tier only); audio is plain WebAudio, procedural, no files: a small engine in the initial bundle + a 2.6 KB gzip graph chunk loaded on first enable | `three` (imperative, lazy) / plain WebAudio |
-| State | `zustand`: `useUiStore` (menu, case, scroll locks) + legacy screen size (T36) | `zustand` (UI + scroll locks) |
-| Contact | `react-hook-form` + `zod` → `/api/email` (nodemailer/SMTP), restyled | same, hardened (T32) |
+| Animation | ✅ `gsap` + ScrollTrigger (reveals, intro). `motion`/`framer-motion` were removed in T36 | same |
+| Scroll | ✅ `lenis` driven by the GSAP ticker | same |
+| 3D / audio | ✅ `three@0.187.0`, imperative, lazy (`src/world`, 164 KB gzip in two chunks — three 63 + engine 101 — loaded after idle; bloom adds < 8 KB gzip in a few more chunks, high tier only); audio is plain WebAudio, procedural, no files: a small engine in the initial bundle + a 2.5 KB gzip graph chunk loaded on first enable | `three` (imperative, lazy) / plain WebAudio |
+| State | `zustand`: `useUiStore` (menu, case, scroll locks, intro, world status) | `zustand` (UI + scroll locks) |
+| Contact | `react-hook-form` + `zod/mini` (loaded on first focus) → `/api/email` (nodemailer/SMTP): escaped, validated on both sides, honeypot, per-IP rate limit (T32) | same |
+| Tests / CI | ✅ Vitest (unit) + Playwright & axe (e2e, against a production build) + GitHub Actions (T35) | — |
+| Images | ✅ originals in `assets-src/`, AVIF + WebP variants generated into `public/img` by `npm run optimize:images`, drawn with `<picture>` (T31) | — |
 
 ## Commands
 
 ```bash
-npm run dev          # next dev --turbopack  → http://localhost:3000 (pt at /pt)
-npm run build        # production build
-npm run lint         # eslint .
-npm run typecheck    # tsc --noEmit
-npm run check:i18n   # en/pt parity + data↔translations coverage; lists pending TODO(content)
+npm run dev            # next dev --turbopack  → http://localhost:3000 (pt at /pt)
+npm run build          # production build
+npm run lint           # eslint .
+npm run typecheck      # tsc --noEmit
+npm test               # vitest run — unit tests (~0.3 s): pure logic, the contact API with a mocked transport, i18n parity, image budgets
+npm run test:e2e       # playwright against `next start` on :3100 — build first (PW_CHANNEL=chrome, PW_GL=metal: see README)
+npm run check:i18n     # en/pt parity + data↔translations coverage; lists pending TODO(content)
+npm run check:bundle   # after a build: initial JS ≤ 230 KB gzip; three/audio graph only in lazy chunks
+npm run optimize:images   # assets-src/ → public/img/** + src/data/project-images.ts
+npm run generate:icons    # SVG mark → apple-icon.png + public/pwa/*.png
+node scripts/perf-audit.mjs [--leaks] [--hidden]   # load metrics, FPS per section, 10-rebuild leak check, hidden tab
+node scripts/contrast-audit.mjs [--path /pt] [--width 390]   # WCAG contrast of text over the live scene
 ```
 
-**Kill switch:** build with `NEXT_PUBLIC_DISABLE_WORLD=1` to ship without 3D — the engine is not even emitted (the page behaves as `no-webgl`). Remove the variable to turn it back on.
+**Kill switch:** build with `NEXT_PUBLIC_DISABLE_WORLD=1` to ship without 3D — the engine is not even emitted (the page behaves as `no-webgl`); verify with `node scripts/check-bundle.mjs --expect-no-world`. Remove the variable to turn it back on.
 
-**Baseline (green since T01, kept green through M1, 2026-11-23):** `npm ci`, `lint` (0 errors, 0 warnings), `typecheck`, `check:i18n` and `build` pass; `node_modules/next` matches the lockfile (16.1.1); `/en` and `/pt` are prerendered (`● SSG`).
-There are still **no tests** or CI (T35). M1–M3 were verified in a real browser (headless Chrome over CDP) at 1440px and 390px, with reduced motion, without JS, without WebGL and in `next dev` (StrictMode) — those scripts are scratch tooling, not in the repo yet; T35 turns the useful ones into Playwright smoke tests. M3 specifically: hover/click/tap on all five projects, dead zones (text, controls, backdrop, drags), the ≈12/s raycast throttle, the skills bridge in en and pt, composer vs direct colour, resize and dispose with the composer alive, and a leak check (the old renderer holds 0 geometries/textures after each rebuild). M4 specifically (production build and `next dev`, real GPU): intro timings (first visit 3.45 s with a 3.4 s fly, return visit 1.9 s fly), skip by button/wheel/touch/key (≤ 4 ms, `finish` runs once), Tab/Shift not skipping, reduced motion / `#hash` / reload mid-page / no WebGL / a stalled engine chunk / scripts blocked (CSS failsafe at 7 s), `/pt`; audio: no `AudioContext` before enabling, fade-in ≈ 1.6 s, off < 0.3 s and suspended, listener following the camera, saved "on" waiting for a gesture, categories, hover throttle, open/close, blocked `localStorage`, no `AudioContext`, context closed on remount; sound control by keyboard, Esc / outside click, 390 px, reduced-motion bars.
+**Baseline (green at the end of M5, 2026-11-24):** `npm ci`, `lint` (0 problems), `typecheck`, `test` (109), `check:i18n`, `build`, `check:bundle` and the Playwright suite pass; `node_modules/next` matches the lockfile (16.1.1); `/en` and `/pt` are prerendered (`● SSG`). Initial JS is **219.8 KB gzip** (the budget is 230). CI is written (`.github/workflows/ci.yml`) but has not run yet: nothing has been pushed.
+
+Verification history lives in `.claude/docs/PERFORMANCE.md` (M5: production build, real GPU, CPU throttled 4×/6×, desktop and phone viewports, both languages) and in the M1–M4 notes of `ARCHITECTURE.md` §13.
 
 ## Structure
 
-Today: `src/app/[locale]/{layout,page}.tsx`, `src/app/api/email/route.ts`, `src/components/{shell,sections,case,items,sound}` (`sound/SoundControl`), `src/controllers` (`ScrollProvider`, `AnchorController`, `RevealController`, `Intro`, `SoundProvider`, `WorldCanvas`), `src/data` (typed content: projects, skills, milestones, world, profile), `src/lib` (`contract.ts` and pure logic: `active-section`, `section-tracker`, `motion`, `pre-hydration`, `intro`, `storage`), `src/stores` (`useUiStore`), `src/hooks`, `src/providers`, `src/i18n`, `src/styles` (`_tokens`, `_mixins`, `_base`, `_world`, `_lenis`, `_reveal` + `*.module.scss`), `src/utils`, `src/validations`, `scripts/check-i18n.mjs`. `src/world` is the three.js engine (`index.ts` = `createWorld`, `quality.ts` and `rig-math.ts` are pure, `environment.ts`, `rig.ts`, `picking.ts`, `post.ts`, `scenes/{core,aperture,work,skills,journey,beacon}.ts`, `scenes/artifacts/` (one file per `ArtifactKind` + the registry), `shaders/`, `util/`); `src/controllers/WorldCanvas.tsx` mounts it, `skill-bridge.ts` wires the skill chips to the stars and `case-actions.ts` opens case files (buttons, deep link and 3D picking share it). `src/controllers/world-bridge.ts` parks the live world handle for the intro. `src/audio` is the sound engine: `engine.ts` (state, prefs, `AudioContext` lifecycle; initial bundle), `graph.ts` (ambience, emitters, reverb, UI sounds; lazy chunk), `pure.ts` / `material.ts` / `prefs.ts` (pure, no `AudioContext`: throttle, levels, tuning, generated buffers, listener math, prefs merge).
-Target (details in `ARCHITECTURE.md` §2): nothing structural is left — the rest is M5 (release).
-Deviations from the plan are recorded in `ARCHITECTURE.md` §13.
+`src/app/[locale]/{layout,page}.tsx` (per-locale metadata + viewport in the layout), `src/app/{manifest,robots,sitemap}.ts`, `src/app/{icon.svg,apple-icon.png}`, `src/app/og/[locale]/route.tsx` (the Open Graph card, prerendered; excluded from the proxy matcher), `src/app/api/email/route.ts`, `src/components/{shell,sections,case,items,sound}` (`shell/JsonLd`, `items/Picture`, `sound/SoundControl`), `src/controllers` (`ScrollProvider`, `AnchorController`, `RevealController`, `Intro`, `SoundProvider`, `WorldCanvas`), `src/data` (typed content: projects, skills, milestones, world, profile; `project-images.ts` is **generated**), `src/lib` (`contract.ts` and pure logic: `active-section`, `section-tracker`, `motion`, `pre-hydration`, `intro`, `storage`, `site`, `email`, `rate-limit`, `json-ld`, `picture`), `src/stores` (`useUiStore`), `src/hooks` (`useActiveSection`), `src/providers` (`IconsProvider`), `src/i18n`, `src/styles` (`_tokens`, `_mixins`, `_base`, `_world`, `_lenis`, `_reveal` + `*.module.scss`), `src/utils`, `src/validations` (`emailForm`: shared by the form and the route), `scripts/` (`check-i18n`, `check-bundle`, `optimize-images`, `generate-icons`, `perf-audit`, `contrast-audit`), `tests/unit` (Vitest) and `tests/e2e` (Playwright), `assets-src/` (image originals, never served), `.github/workflows/ci.yml`. `src/world` is the three.js engine (`index.ts` = `createWorld`, `quality.ts` and `rig-math.ts` are pure, `environment.ts`, `rig.ts`, `picking.ts`, `post.ts`, `scenes/{core,aperture,work,skills,journey,beacon}.ts`, `scenes/artifacts/` (one file per `ArtifactKind` + the registry), `shaders/`, `util/`); `src/controllers/WorldCanvas.tsx` mounts it, `skill-bridge.ts` wires the skill chips to the stars and `case-actions.ts` opens case files (buttons, deep link and 3D picking share it). `src/controllers/world-bridge.ts` parks the live world handle for the intro. `src/audio` is the sound engine: `engine.ts` (state, prefs, `AudioContext` lifecycle; initial bundle), `graph.ts` (ambience, emitters, reverb, UI sounds; lazy chunk), `pure.ts` / `material.ts` / `prefs.ts` (pure, no `AudioContext`: throttle, levels, tuning, generated buffers, listener math, prefs merge).
+Nothing structural is left to build. Deviations from the plan are recorded in `ARCHITECTURE.md` §13 (M1–M5).
 
-Aliases (`tsconfig.json`): `@/*`, `@styles/*`, `@components/*`, `@hooks/*`, `@stores/*`, `@providers/*`, `@utils/*`, `@assets/*`, `@public/*`, `@world` + `@world/*`, `@audio/*`, `@data/*`, `@controllers/*`, `@lib/*`. ESLint forbids importing `three` outside `src/world/**`.
+Aliases (`tsconfig.json`; `vitest.config.mts` mirrors the ones the tests need): `@/*`, `@styles/*`, `@components/*`, `@hooks/*`, `@stores/*`, `@providers/*`, `@utils/*`, `@assets/*`, `@public/*`, `@world` + `@world/*`, `@audio/*`, `@data/*`, `@controllers/*`, `@lib/*`. ESLint forbids importing `three` outside `src/world/**`.
 
 ## Architecture in 30 seconds
 
@@ -75,7 +86,7 @@ Aliases (`tsconfig.json`): `@/*`, `@styles/*`, `@components/*`, `@hooks/*`, `@st
 6. **Client only.** `three`, GSAP, Lenis and WebAudio never go into Server Components or the initial bundle. `next/dynamic({ssr:false})` does not work in a Server Component — use `import()` in an effect.
 7. **Styling.** SCSS Modules per component; colors, timings and radii come from tokens (CSS custom properties) — no magic values. Single layout breakpoint: **900 px**. Use `100svh` and `env(safe-area-inset-*)`.
 8. **Accessibility.** Targets ≥ 48 px (40 px on secondary buttons), `:focus-visible` always visible, native `<dialog>` for modals, focus returned on close, `aria-*` on menu/sound state, text with enough contrast over the scene.
-9. **Performance.** Respect the budgets in `ARCHITECTURE.md` §9. No heavy work outside the sliced boot; no `three` in the initial bundle; images via `next/image`.
+9. **Performance.** Respect the budgets in `ARCHITECTURE.md` §9. No heavy work outside the sliced boot; no `three` in the initial bundle (`npm run check:bundle` enforces it); images are pre-optimised by `npm run optimize:images` and drawn with `items/Picture` (a `<picture>` with AVIF + WebP) — `next/image` is not needed for them.
 10. **No analytics/tracking** without an explicit decision from the owner.
 11. **Next 16.** The next-intl middleware lives in `src/proxy.ts`. The official documentation for the installed version is at `node_modules/next/dist/docs/01-app` — consult it before using an API you don't know well.
 12. **Scope.** Do not refactor what the task does not ask for. Do not add a dependency outside the list in `GAP-ANALYSIS.md` §3 without justifying it in the task.
@@ -96,7 +107,7 @@ Aliases (`tsconfig.json`): `@/*`, `@styles/*`, `@components/*`, `@hooks/*`, `@st
 - [ ] pt and en complete; no hard-coded strings in the component
 - [ ] Verified at 1440 px and 390 px; reduced-motion; no-WebGL (if applicable); no console errors
 - [ ] Cleanup verified (mount/unmount without leaking listeners/GPU/audio)
-- [ ] New pure logic has a test (from T35 on the runner exists; before that, keep the function pure and exported)
+- [ ] New pure logic has a unit test in `tests/unit`; a new user flow has an e2e spec in `tests/e2e`
 - [ ] Docs updated if there was a deviation from the plan
 
 ### Code conventions
@@ -109,7 +120,6 @@ Aliases (`tsconfig.json`): `@/*`, `@styles/*`, `@components/*`, `@hooks/*`, `@st
 
 ## Known pitfalls
 
-- **Legacy still in the tree (all removed in T36):** `components/items/Motion.tsx` (imports `framer-motion`, which is only an implicit dependency of `motion`), `hooks/{useResponsiveMotion,useScreenSize,useTypingEffect}`, `providers/ScreenSizeProvider` (still mounted, nothing reads it), `stores/useScreenSizeStore`, the `swiper`/`react-scroll`/`motion` packages, `styles/_variables.scss` + the orphaned `Home.module.scss`, `types/global.d.ts` swiper declarations, unused `public/icons` and images.
 - **Verifying the 3D here:** on the owner's Mac headless Chrome also runs on the real GPU with `--use-angle=metal --disable-gpu-sandbox` (boot ≈ 0.3 s, real frame rates, realistic intro timings) — use that for timings and swiftshader for the software-GL path. Software GL needs `--use-angle=swiftshader --enable-unsafe-swiftshader`; software GL renders at ~1–3 fps, so frame-rate claims (60 fps) cannot be checked in it and shader-heavy boot stages (PMREM bake ≈ 2–3 s) look far worse than on a GPU. It also emits a `GPU stall due to ReadPixels` console warning that a clear-only WebGL page reproduces — it is not an app bug. Wait on *rendered frames* / polled state, never fixed sleeps. `world:*` `performance.measure` entries list the boot stages.
 - **Never toggle the visibility of something that owns a light** (aperture's three lights, the journey's comet): the light count is part of every lit material's shader program, so it recompiles them all. That is why far scenes *scale* to nothing (`Region.fade`) and are only *hidden* — after the compile stage, so nothing compiles lazily — when they own no light. Fogged far objects otherwise show up as dark silhouettes stacked in front of the scene you are looking at.
 - Shader programs depend on the render target: the composer's variants are compiled when it loads (`post.ts`). A tier step-down also recompiles the fbm users (the `OCTAVES` define) — a few programs, once.
@@ -119,4 +129,10 @@ Aliases (`tsconfig.json`): `@/*`, `@styles/*`, `@components/*`, `@hooks/*`, `@st
 - **Sound:** nothing audible and no `AudioContext` exists until a visitor turns sound on; a saved "on" waits for the first pointer/key gesture (or starts at once if the document already had user activation, e.g. after a language switch). Keep the `AudioContext` creation synchronous inside that gesture (Safari) and keep `graph.ts` the only importer of node-building code, or the engine leaks into the initial bundle (rule 6).
 - `TODO(content)` strings are **hidden in production and shown in `next dev`** (`src/utils/content.ts`). If something is "missing" on the live site, check `npm run check:i18n` first.
 - Switching language: next-intl navigates to a prefixed URL and the proxy redirects `/en` → `/`, which drops the `#hash`; `LanguageSelector` restores it (see T07 notes). Don't "simplify" that away.
-- `app/api/email/route.ts` interpolates `message`/`contactBackEmail` into the email HTML **without escaping**. Do not replicate this pattern; T32 fixes it.
+- **Contact API (T32):** every visitor string is data. `lib/email.ts` escapes the HTML part and strips line breaks from headers; the route answers only generic statuses (the form picks the translated message by status code) and never returns nodemailer's `info`. The honeypot field `website` must stay in the DOM (bots fill it) but out of reach of people. The rate limit is per server instance — see `.env.example`.
+- **Bundle (T34):** `import * as z from "zod/mini"` (and even named imports of `zod/mini`) defeat tree-shaking in Turbopack and bundle ~50 locale files (~230 KB raw). The form therefore loads `validations/emailForm.ts` with `import()` on first focus; do not import it statically from client code. `npm run check:bundle` guards the initial JS and keeps `three` out of it. Measure with a production build only.
+- **Images (T31):** never edit `public/img/**` or `src/data/project-images.ts` by hand — drop the original in `assets-src/`, run `npm run optimize:images`. Components draw them with `items/Picture` (AVIF + WebP `<picture>`, intrinsic `width`/`height`); `next/image`'s optimiser is deliberately not used (they are already optimised). `sharp` is a runtime dependency: the OG route runs it at build time.
+- **SEO (T30):** every absolute URL comes from `lib/site.ts` (`NEXT_PUBLIC_SITE_URL` → Vercel URL → localhost). The OG card lives under `/og/<locale>`, which `src/proxy.ts` must not prefix. Lighthouse's canonical audit fails when the built `NEXT_PUBLIC_SITE_URL` differs from the host you audit: build with the same origin you test.
+- **Text over the scene (T33):** axe cannot judge contrast over the live canvas; `node scripts/contrast-audit.mjs` does. Any new text that sits over the world must be run through it. The right-hand nav rail is on a blurred pane for that reason.
+- **Probes can leak, too (T34):** holding a WebGL context in a `Map`, returning an element from Playwright's `waitForFunction`, or leaving a CDP `Runtime.queryObjects` group open keeps canvases alive and looks like an app leak. Release them (see `scripts/perf-audit.mjs`).
+- **Tools that rewrite files:** a Turbopack build with a different `distDir` edits `tsconfig.json` (`include`); `git checkout tsconfig.json` afterwards. `pkill -f "<pattern>"` matches the shell that runs it — kill servers by PID.

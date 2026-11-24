@@ -20,6 +20,8 @@ Basis of comparison: state of the repository on `v3` (commit `a069c51`) vs. `.cl
 
 > **Resolved in T01 (2026-11-23):** lint, typecheck and build are green with 0 errors / 0 warnings, and `node_modules` matches the lockfile. The lockfile itself also turned out to be broken for `npm ci` (see the T01 task notes) and was repaired.
 
+> **Final state (2026-11-24, end of M5): P1–P8 are all resolved.** `eslint .` 0 problems · `tsc --noEmit` clean · 109 unit tests · e2e green · `next build` green. See `PERFORMANCE.md` for the measured numbers and `ARCHITECTURE.md` §13 for every deviation from the plan.
+
 ### Pre-existing problems (not from the reference, but they will be touched)
 
 | # | Problem | Where | Task |
@@ -27,11 +29,11 @@ Basis of comparison: state of the repository on `v3` (commit `a069c51`) vs. `.cl
 | P1 | `<html>` without a `lang` attribute — ✅ resolved in T01 | `src/app/[locale]/layout.tsx` | T01 |
 | P2 | Hardcoded "contact" text in the menu (not translated) — ✅ resolved in T07 (`Header` deleted; labels from `Hud.nav.*`) | `Header.tsx` | T07 |
 | P3 | `<footer>` nested inside `<footer>` — ✅ resolved in T13 | `Footer.tsx` | T13 |
-| P4 | `message` and `contactBackEmail` interpolated **without escaping** into the email HTML; no server-side validation; no size limit/rate limit | `app/api/email/route.ts` | T32 |
-| P5 | `RESEND_API_KEY` exists in `.env.local` but is not used in the code; there is no `.env.example` (and `.gitignore` ignores `.env*`) | root | T32 |
-| P6 | `framer-motion` as an implicit dependency — partly: `Hero.tsx` is gone, only `Motion.tsx` (unused) still imports it | `Motion.tsx` | T36 |
-| P7 | Project PNGs of up to 2.8 MB served without any source-side optimization | `public/img/projects/` | T31 |
-| P8 | `useResponsiveMotion`/`useScreenSize` duplicate what CSS media queries do | `src/hooks`, `src/stores` | T36 |
+| P4 | `message` and `contactBackEmail` interpolated **without escaping** into the email HTML; no server-side validation; no size limit/rate limit — ✅ resolved in T32 (escaping, shared zod schema with limits, honeypot, per-IP rate limit, no SMTP data in the response) | `app/api/email/route.ts` | T32 |
+| P5 | `RESEND_API_KEY` exists in `.env.local` but is not used in the code; there is no `.env.example` (and `.gitignore` ignores `.env*`) — ✅ resolved in T32 (`.env.example` with names only; the unused key is the owner's to delete locally) | root | T32 |
+| P6 | `framer-motion` as an implicit dependency — ✅ resolved in T36 (`Motion.tsx` deleted; `motion`, `swiper`, `react-scroll` removed) | `Motion.tsx` | T36 |
+| P7 | Project PNGs of up to 2.8 MB served without any source-side optimization — ✅ resolved in T31 (`npm run optimize:images`: AVIF + WebP, 506 KB for everything in `public/img`) | `public/img/projects/` | T31 |
+| P8 | `useResponsiveMotion`/`useScreenSize` duplicate what CSS media queries do — ✅ resolved in T36 (deleted, with `ScreenSizeProvider` and its store) | `src/hooks`, `src/stores` | T36 |
 
 ## 2. Delta per area
 
@@ -75,9 +77,9 @@ Legend: **Keep** · **Adapt** · **Replace** · **Remove** · **New**
 | Add | `three` (+ `@types/three`) | 3D world (the reference uses r186; current npm version: 0.187) |
 | Add | `gsap` (+ optional `@gsap/react`) | reveal, intro, ScrollTrigger |
 | Add | `lenis` | smooth scroll (the `@studio-freight/lenis` package was renamed) |
-| Add (dev) | `vitest`, `@playwright/test` | tests (T35) |
-| Remove (T36) | `swiper`, `react-scroll`, `motion` (and the use of `framer-motion`) | replaced |
-| Reassess (T36) | `react-icons`, `zustand`, `IconsProvider` | only if they are still used after the migration |
+| Add (dev) | `vitest`, `@playwright/test` | tests (T35) — ✅. Also `@axe-core/playwright` (axe in the e2e) and `sharp` (T31/T30; a *runtime* dependency because the OG route uses it at build time) — both named in their tasks |
+| Remove (T36) | `swiper`, `react-scroll`, `motion` (and the use of `framer-motion`) | replaced — ✅ removed |
+| Reassess (T36) | `react-icons`, `zustand`, `IconsProvider` | all three kept: `react-icons` for the 8 icons the UI draws (the provider now imports only those), `zustand` for `useUiStore` |
 | **Do not** add | `@fontsource-*` | `next/font/google` already covers it (and the project already uses it) |
 | **Do not** add | `@react-three/fiber`/`drei` | see ADR-02 |
 

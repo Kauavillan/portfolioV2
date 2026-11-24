@@ -183,3 +183,24 @@ Static HTML (all content in the DOM, indexable)
 ## 9. Open questions
 
 See `.claude/docs/CONTENT.md` §1 (Pending decisions): visual theme, which 5 projects go into the world, the content of the case files and of the milestones.
+
+## 10. Outcome: what was replicated, adapted or left out (written at the end of M5)
+
+Clean-room rule held: nothing of the reference's code, shaders, text, names, images or data was copied; the mechanics in §5 were implemented from the behaviour described here, with our own content, names, palette and sound.
+
+| Feature | Outcome |
+|---|---|
+| F01–F09 shell, HUD, scroll, reveal | Replicated (mechanics), own copy and tokens. The locator and nav rail were adapted: the rail sits on a blurred pane because small labels over a live scene failed AA contrast (PERFORMANCE §5) |
+| F10 intro | Replicated and **extended**: a fresh-visit-only rule (a reload mid-page must not replay it), a 14 s watchdog and a CSS failsafe |
+| F11–F16 canvas, renderer, rig, quality, boot, loop | Replicated; own tuning of the quality sampler (sustained-overload rule, "never rises after dropping") |
+| F17–F25 environment and scenes | **Own world** (decision D1): a space station — plasma star, iris and lens, five procedural artifacts, a skills constellation, a journey helix with a comet, a contact portal. Same structure, none of the reference's objects. Bloom only on the high tier |
+| F26–F29 audio | Same architecture (graph, compressor, reverb, HRTF emitters); **own tuning**: G-major pentatonic, drone G1/D2/G2, a dyad per sector, arrival notes climbing the scale |
+| F30–F32 content | Entirely own: sectors, projects, skills with honest `shipped`/`stated` evidence, journey, case files |
+| F33–F35 accessibility, fallbacks, responsive | Replicated and **tested**: reduced motion and no-WebGL are first-class (e2e), keyboard-only paths, AA contrast measured over the scene |
+| F36 SEO/PWA | Adapted: per-language metadata, generated OG card, JSON-LD, manifest, sitemap with hreflang |
+| F37 fonts/images | Adapted: Unbounded / Manrope / JetBrains Mono through `next/font`; images pre-optimised to AVIF/WebP |
+| **Not replicated** | the reference's booking link (no equivalent: "Get in touch"), its phone number, its analytics (none here, D7); its scene objects, copy, sounds and OG image |
+| **Added, absent from the reference** | pt/en everywhere, the SMTP contact form (hardened), the unit/e2e/CI safety net, the kill switch, the bundle and leak guards |
+
+Credit: the footer says "Designed and built by Kauã Villa Nova." and the README credits <https://2k-aakaash.vercel.app> as the inspiration for the *experience* (an explorable, scroll-driven 3D portfolio), without using its brand.
+

@@ -24,11 +24,11 @@ Ensure the site is usable **without a mouse, without animation, without WebGL an
 New features.
 
 ## Acceptance criteria
-- [ ] Lighthouse A11y ≥ 95 in `en` and `pt`, desktop and mobile.
-- [ ] axe with no **serious/critical** violations in: home, open menu, open dialog, open sound panel.
-- [ ] Full matrix executed; zero blockers (keyboard-only users reach 100% of the actions, including opening/closing a case and adjusting sound).
-- [ ] With reduced-motion: no scroll/camera animation; the content is 100% accessible.
-- [ ] AA contrast verified on the 6 sections over the scene.
+- [x] Lighthouse A11y ≥ 95 in `en` and `pt`, desktop and mobile. *(96–100 in all four combinations; the 96s are Lighthouse sampling mid-intro-fade, see `PERFORMANCE.md` §4)*
+- [x] axe with no **serious/critical** violations in: home, open menu, open dialog, open sound panel. *(`a11y.spec.ts`: home en/pt, open case file, open sound panel, open mobile menu — desktop and phone)*
+- [ ] Full matrix executed; zero blockers (keyboard-only users reach 100% of the actions, including opening/closing a case and adjusting sound). *(every automated row passes: {desktop, phone} × {motion, reduced} × {WebGL, no-WebGL} × {mouse, keyboard} — `keyboard`, `a11y`, `reduced-motion`, `no-webgl` specs. **Not done: a screen reader (VoiceOver/NVDA)** — it cannot be driven from here; the checklist is in `DEPLOY.md` §2.2)*
+- [x] With reduced-motion: no scroll/camera animation; the content is 100% accessible. *(`reduced-motion.spec.ts`: no intro, no Lenis, no `motion` class, native scroll, sound never starts, no transition > .2 s)*
+- [x] AA contrast verified on the 6 sections over the scene. *(`scripts/contrast-audit.mjs`: 368 / 221 text elements at 1440 / 390 px in both languages; 80 failures found and fixed first)*
 
 ## Technical notes
 - Special attention: text over the 3D scene changes contrast depending on the camera — evaluate at each station's dwell points.

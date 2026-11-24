@@ -6,7 +6,11 @@ import { routing } from "@/i18n/routing";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import styles from "@styles/LanguageSelector.module.scss";
 
-/** Each language is named in itself (and announced with its own `lang`). */
+/**
+ * Each language is named in itself (and announced with its own `lang`). The
+ * accessible name starts with the visible code ("PT, Português"): WCAG 2.5.3
+ * (Label in Name) needs it for voice control — "click PT" must find the button.
+ */
 const NATIVE_NAMES: Record<string, string> = { en: "English", pt: "Português" };
 
 /**
@@ -100,7 +104,7 @@ export default function LanguageSelector() {
           key={locale}
           type="button"
           lang={locale}
-          aria-label={NATIVE_NAMES[locale] ?? locale}
+          aria-label={`${locale.toUpperCase()}, ${NATIVE_NAMES[locale] ?? locale}`}
           aria-current={locale === currentLocale ? "true" : undefined}
           className={locale === currentLocale ? styles.activeLocale : styles.locale}
           onClick={() => handlePress(locale)}

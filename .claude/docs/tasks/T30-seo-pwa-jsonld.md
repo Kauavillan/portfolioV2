@@ -20,11 +20,13 @@ Correct share card, indexing and installation **in both languages**.
 Analytics (decision D7: none).
 
 ## Acceptance criteria
-- [ ] Validators: Rich Results Test accepts the JSON-LD; Facebook/Twitter card validators show title, description and image.
-- [ ] `view-source` of `/` and `/pt` shows correct `title/description/canonical/hreflang/og:*`, distinct per language.
-- [ ] `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml` respond 200; Lighthouse "installable" ok.
-- [ ] Lighthouse SEO ≥ 95 in both languages.
-- [ ] No personal data exposed without an explicit decision (phone/email).
+- [ ] Validators: Rich Results Test accepts the JSON-LD; Facebook/Twitter card validators show title, description and image. *(needs a public URL: run Rich Results Test and the share-card debuggers on the preview — `DEPLOY.md` §2.2. The JSON-LD parses and `smoke.spec.ts` asserts it)*
+- [x] `view-source` of `/` and `/pt` shows correct `title/description/canonical/hreflang/og:*`, distinct per language. *(`smoke.spec.ts`: canonical, 3 hreflang, `og:locale`, `twitter:card`, two JSON-LD blocks, per language)*
+- [x] `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml` respond 200; Lighthouse "installable" ok. *(Lighthouse 12 has no PWA category any more; the manifest has `name`, `start_url`, `standalone`, 192/512 and maskable icons)*
+- [x] Lighthouse SEO ≥ 95 in both languages. *(100 in `en` and `pt` once the canonical host matches the page)*
+- [x] No personal data exposed without an explicit decision (phone/email). *(no e-mail, no phone)*
+
+⚑ **Owner:** approve the OG card (`/og/en`, `/og/pt`) and the icon (`src/app/icon.svg`) — both are my own design.
 
 ## Technical notes
 - `metadataBase` comes from an environment variable/production URL (T37).

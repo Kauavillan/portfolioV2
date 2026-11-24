@@ -20,11 +20,11 @@ Light, consistent images for case files and **3D textures**, with no multi-MB PN
 Removing the orphan assets (T36).
 
 ## Acceptance criteria
-- [ ] `npm run optimize:images` regenerates everything and produces the sizes above.
-- [ ] Total weight of `public/img/` drops from ~18 MB to a few hundred KB for the ones in use.
-- [ ] Lighthouse does not complain about "properly size images"/"next-gen formats" in the case files.
-- [ ] All images have pt/en `alt` and `width/height`.
-- [ ] 3D textures load without exceeding the budget (T34).
+- [x] `npm run optimize:images` regenerates everything and produces the sizes above. *(`npm run optimize:images`; 37 files)*
+- [x] Total weight of `public/img/` drops from ~18 MB to a few hundred KB for the ones in use. *(~18 MB → 506 KB for every width and format; heaviest file 34 KB)*
+- [x] Lighthouse does not complain about "properly size images"/"next-gen formats" in the case files. *(Lighthouse: `uses-responsive-images`, `modern-image-formats`, `uses-optimized-images`, `unsized-images` all pass)*
+- [x] All images have pt/en `alt` and `width/height`. *(the pt/en `alt`s were already in `Case.<id>.imageAlt`; the owner may want to re-read them)*
+- [x] 3D textures load without exceeding the budget (T34). *(`magipass-tex.webp` 5.4 KB; `data.test.ts` guards 200 KB / 1024 px)*
 
 ## Technical notes
 - `sharp` is native: pin the version and document `npm rebuild sharp` in case of problems.

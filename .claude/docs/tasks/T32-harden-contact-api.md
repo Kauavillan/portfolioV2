@@ -20,13 +20,13 @@ Close the gaps in email sending (HTML injection, lack of server-side validation,
 Switching email provider (unless you decide to migrate to Resend).
 
 ## Acceptance criteria
-- [ ] A message containing `<script>…`/`<img onerror>` arrives as **inert text** in the email.
-- [ ] A subject with `\r\nBcc: x@y.z` does not inject a header.
-- [ ] A request without `subject`/`message`, or above the limits, returns 400.
-- [ ] The 4th consecutive request from the same IP returns 429; a filled honeypot does not send an email.
-- [ ] The success response contains no nodemailer/SMTP data.
-- [ ] `.env.example` committed; no secret in the repository.
-- [ ] The form (T13) still shows success/error correctly.
+- [x] A message containing `<script>…`/`<img onerror>` arrives as **inert text** in the email. *(unit test with a mocked transport)*
+- [x] A subject with `\r\nBcc: x@y.z` does not inject a header. *(unit test)*
+- [x] A request without `subject`/`message`, or above the limits, returns 400. *(unit test, 6 variants)*
+- [x] The 4th consecutive request from the same IP returns 429; a filled honeypot does not send an email. *(unit test: `[200, 200, 200, 429]`; the honeypot test asserts `sendMail` is not called)*
+- [x] The success response contains no nodemailer/SMTP data. *(`{ success: true }` only)*
+- [x] `.env.example` committed; no secret in the repository. *(created; **not committed** — commits are yours. No secret in the tree or history)*
+- [x] The form (T13) still shows success/error correctly. *(`contact-form.spec.ts`, API mocked: success, 400, 429, 500, network failure, pt)*
 
 ## Technical notes
 - **Never** read/print `.env.local`. Test with sandbox credentials (e.g. Ethereal) or a mocked transport.

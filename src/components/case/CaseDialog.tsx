@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type MouseEvent } from "react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ATTR, CASE_HASH_PREFIX, attr, caseTitleId } from "@lib/contract";
 import type { FeaturedProject } from "@data/index";
 import { visible, isVisible } from "@/utils/content";
 import { IconsProvider } from "@/providers";
 import Button from "@components/items/Button";
+import Picture from "@components/items/Picture";
 import { useUiStore } from "@stores/useUiStore";
 import styles from "@styles/Case.module.scss";
 
@@ -90,13 +90,10 @@ export default function CaseDialog({ project, isOpen }: CaseDialogProps) {
         <div ref={scrollRef} className={styles.scroll} {...attr(ATTR.lenisPrevent)}>
           {project.image ? (
             <figure className={styles.media}>
-              <Image
-                src={project.image.src}
-                width={project.image.width}
-                height={project.image.height}
+              <Picture
+                image={project.image}
                 alt={t(`${id}.imageAlt`)}
                 sizes="(max-width: 900px) 100vw, 880px"
-                loading="lazy"
               />
             </figure>
           ) : null}

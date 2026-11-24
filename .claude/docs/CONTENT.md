@@ -105,12 +105,12 @@ Each artifact is a simple procedural object (primitives + 1 material/shader), li
 
 | Asset | Status | Destination |
 |---|---|---|
-| `public/img/projects/*.png` (10 files, up to 2.8 MB) | Heavy and without variants. 7 are in use; **`address-tracker.png`, `card-form.png` and `multi-step-form.png` are not referenced** in the code | Convert the ones in use to AVIF/WebP with variants (T31); remove the 3 orphans (T36) |
-| `public/img/profile-avatar.png` (1.4 MB) | Used in `About.tsx` | Decide (D8) |
-| `public/icons/*.svg` (19) and `IconsProvider` | Used in the current cards/Skills | Re-evaluate in T36 (text chips don't need an icon) |
-| `public/{file,globe,next,vercel,window}.svg` | Leftovers from create-next-app | Remove (T36) |
-| Favicon/PWA icons | only `favicon.ico` | Create `icon.svg`, 192/512, apple-touch (T30) |
-| OG image | nonexistent | Create 1200×630 (T30) |
+| `public/img/projects/*.png` (10 files, up to 2.8 MB) | ✅ **Done (T31/T36):** the five in use are in `assets-src/projects/` (not served) and become AVIF + WebP variants in `public/img/projects/`; the five unreferenced ones (`address-tracker`, `card-form`, `multi-step-form`, `neonnest`, `space-tourism`) were deleted | `npm run optimize:images` after changing anything in `assets-src/` |
+| `public/img/profile-avatar.png` (1.4 MB) | ✅ kept (D8), now `assets-src/profile-avatar.png` → 176/264 px variants (3–8 KB) | — |
+| `public/icons/*.svg` (19) and `IconsProvider` | ✅ the SVGs were deleted (the technology chips are text); `IconsProvider` keeps the 8 UI icons | — |
+| `public/{file,globe,next,vercel,window}.svg` | ✅ removed | — |
+| Favicon/PWA icons | ✅ `src/app/icon.svg`, `apple-icon.png`, `public/pwa/icon-*.png` (one mark, `npm run generate:icons`) | ⚑ approve the design |
+| OG image | ✅ generated per language at `/og/en`, `/og/pt` (62 KB) | ⚑ approve the design |
 
 ## 6. Translation rules
 
@@ -158,4 +158,13 @@ Run `npm run check:i18n` for the live list. Today (same keys in en **and** pt):
 - **Journey:** only 5 milestones exist (the ones the git history can date). Add the rest in `src/data/milestones.ts` + `Journey.milestones.<id>` (en/pt): first projects (Frontend Mentor), NeonNest, Wegia internship, Magipass, QRypt, the degree. `MILESTONES.length` also sizes the 3D helix.
 - **Skills:** confirm Stripe / RevenueCat (flip to `shipped` and add to Magipass's stack if they ship there).
 - Reused from you: the two About paragraphs (verbatim) and the facts in your project descriptions. **Written by me as first drafts — please read them in both languages, it is your voice:** the hero lead, About title and services, section titles/leads, the one-line project leads and `kind`s, the case-file *problem / features / outcomes* lines (derived from your old descriptions, no invented facts), the journey milestone texts, and the HUD / intro / sound / contact strings.
+
+### Decisions taken in M5 (release) — please review
+- **OG card and icon are mine.** The card (`/og/en`, `/og/pt`): dark ink, a coral "sun" with two orbits, your name, your job title and "Next.js · Expo · TypeScript · three.js". The icon: an orbit ring with a coral dot and a star on `--ink`. Change the card in `src/app/og/[locale]/route.tsx` (text comes from `Meta.siteName` / `Meta.jobTitle`) and the icon in `src/app/icon.svg` + `scripts/generate-icons.mjs`.
+- **Structured data exposes no e-mail and no phone** — only name, role, links (GitHub/LinkedIn) and the skills from `skills.ts` (`knowsAbout`). Add `email` to `components/shell/JsonLd.tsx` if you want it public.
+- **The site URL** comes from `NEXT_PUBLIC_SITE_URL` (see `.env.example`). It decides every canonical, hreflang, OG and sitemap URL: set it to your real domain.
+- **Contact form:** 3 messages per IP per 10 minutes, subject ≤ 120 and message ≤ 4000 characters (`EMAIL_LIMITS` in `src/validations/emailForm.ts`); a hidden "website" field catches bots. The visitor sees three translated messages: check the fields / too many messages / something went wrong (`EmailForm.messages.*`, `Validations.*` — new: `rateLimited`, `subjectTooLong`, `messageTooLong`).
+- **Accessible name of the language buttons** is now "EN, English" / "PT, Português".
+- **Alt texts** of the five case-file images already exist in both languages (`Case.<id>.imageAlt`); the screenshots are still the old ones (D6). If you redo them (clean 1600×1000), drop them in `assets-src/projects/` under the same names and run `npm run optimize:images`.
+- **Still open from earlier milestones:** the 24 `TODO(content)` entries (`npm run check:i18n` lists them), five more journey milestones, and Stripe/RevenueCat evidence. None blocks the release: placeholders are hidden in production.
 

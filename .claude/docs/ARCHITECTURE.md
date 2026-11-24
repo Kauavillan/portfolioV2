@@ -201,18 +201,20 @@ Every scene implements `dispose()`; `util/dispose.ts` walks `scene.traverse` and
 - **Mandatory parity** between `en`/`pt` (T35 includes a test that compares the keys).
 - `<html lang>` and `alternates.languages` (hreflang) per locale (T01, T30).
 
-## 9. Budgets and targets (proposals — calibrate in T34)
+## 9. Budgets and targets (measured in T34 — details in [`PERFORMANCE.md`](PERFORMANCE.md))
 
-| Metric | Target |
-|---|---|
-| Initial route JS (without the engine) | ≤ ~230 KB gzip |
-| Engine chunk | loaded **only after idle**; composer/bloom only in tier high |
-| LCP (mobile, simulated 4G) | ≤ 2.5 s — the 1st paint must be text (intro/hero line), never the canvas |
-| CLS | ≤ 0.1 |
-| Long tasks at boot | none > ~50 ms (hence the sliced boot) |
-| FPS | ≥ 55 (desktop, tier medium/high) · ≥ 30 (tier low) |
-| Memory | no growth after 10 mount/unmount cycles (`renderer.info.memory` returns to baseline) |
-| Lighthouse mobile | with `no-webgl`: Perf ≥ 90, A11y/SEO/BP ≥ 95 · with the world: Perf ≥ 70 (lab) |
+| Metric | Target | Measured (2026-11-24, production build) |
+|---|---|---|
+| Initial route JS (without the engine) | ≤ ~230 KB gzip — **enforced in CI** by `npm run check:bundle` | **219.8 KB** (was 290.8 before the zod/icons work; the `noModule` polyfill is not counted) |
+| Engine chunks | loaded **only after idle**; bloom only on tier high | 164 KB (three 62.6 + engine ≈ 101); audio graph 2.5 KB; none in the initial bundle (the check fails the build otherwise); kill-switch build emits none |
+| LCP (mobile, slow 4G, 4× CPU) | ≤ 2.5 s — the 1st paint must be text, never the canvas | **1.6–2.2 s** with the throttling applied; Chrome-observed 56–184 ms; Lighthouse's *simulated* LCP says 4.2 s (a model artefact, see PERFORMANCE §4) |
+| CLS | ≤ 0.1 | **0.000–0.005** |
+| Long tasks at boot | none > ~50 ms (hence the sliced boot) | worst **74 ms** at 1× (the `compile` slice, one GPU call), 149 ms at 6× CPU |
+| FPS | ≥ 55 (desktop, medium/high) · ≥ 30 (low) | **60 fps, 0 % of frames > 33 ms** in all six sections, all profiles, on a real GPU. `low` could only be exercised on software GL (7–17 fps, not comparable); the downgrade and its stability are proven (§3 of PERFORMANCE, `quality.test.ts`) |
+| Memory | no growth after 10 mount/unmount cycles | **flat**: 1 canvas, 291 live GL objects, same listeners/nodes after 10 rebuilds, two ways (`tests/e2e/leaks.spec.ts`, `perf-audit --leaks`) |
+| Hidden tab | render pauses | **0** draw calls while hidden |
+| Lighthouse mobile | with `no-webgl`: Perf ≥ 90, A11y/SEO/BP ≥ 95 · with the world: Perf ≥ 70 (lab) | A11y/SEO/BP 96–100 ✔. With the world Perf **83–84** ✔. Without it **86** simulated / **87–90** applied: renegotiated to ≥ 85 simulated, because the 4.2 s simulated LCP is the same with and without 3D. Desktop 95–100 |
+| Contrast over the scene | WCAG AA | ✔ 368 / 221 text elements at 1440 / 390 px, both languages (`scripts/contrast-audit.mjs`) |
 
 ## 10. Fallback matrix
 
@@ -343,3 +345,24 @@ For GSAP, use `gsap.context()` (or `useGSAP`) and `ctx.revert()` in the cleanup.
 | Hero hint | bottom-right | bottom-centre (auto margins, no transform) | the bottom-right is the sound control; the intro animates the hint's transform, so it cannot also centre itself with one |
 
 **Measured at the end of M4 (production build, headless Chrome on the real GPU):** initial route JS **330.7 KB gzip** (10 scripts; was 324.4 at M3, +6.3 KB for the intro, sound control, engine core and strings); the audio graph is a separate **2.6 KB gzip** chunk, requested only after sound is first enabled (verified in the network log). With the engine in the initial bundle it was 332.8 KB — the lazy split is worth 2.1 KB and keeps WebAudio node code out of the first load. Audio at 100 % volume with everything on: peak 0.29, RMS 0.11 (the compressor never has to work hard); fade-in reaches its plateau at ≈ 1.7 s; off is silent at 330 ms and the context suspends. Listener z followed the camera: home 60 → work −398 → contact −928. Not verifiable here: how it *sounds* (the spatial balance wants headphones — see `CONTENT.md`) and a real screen-reader pass (T33).
+
+### Added in M5 (T30–T37)
+
+| Where | Plan | What was built | Why |
+|---|---|---|---|
+| T30 OG image | `app/opengraph-image.*` | `app/og/[locale]/route.tsx` (prerendered `force-static`, `/og/en`, `/og/pt`), re-encoded to a palette PNG with `sharp` (300 KB → 62 KB); `og/` is excluded from the `src/proxy.ts` matcher | one card per language; a route inside `[locale]` would have been prefixed/redirected by next-intl. `sharp` is therefore a runtime dependency (it runs at build time, in the route) |
+| T30 manifest/icons | `icon.svg`, `apple-icon`, 192/512 | `app/icon.svg`, `app/apple-icon.png`, `public/pwa/icon-{192,512,maskable-512}.png` — all rendered from one mark by `scripts/generate-icons.mjs`; the default `favicon.ico` is gone | one source of truth; `/favicon.ico` now 404s (browsers use the `<link rel="icon">` SVG) |
+| T30 site URL | `metadataBase` from an env var | `lib/site.ts` `resolveSiteUrl()`: `NEXT_PUBLIC_SITE_URL` → Vercel's `VERCEL_PROJECT_PRODUCTION_URL` → `http://localhost:3000` | works on Vercel without configuration, and is explicit when a custom domain is used. Shared by metadata, sitemap, robots, JSON-LD and the tests |
+| T30 JSON-LD | 2 blocks | `components/shell/JsonLd.tsx`: `Person` (no e-mail or phone) + `ItemList` of the five featured projects, per locale; `<` escaped to `\u003c` (`lib/json-ld.ts`, unit-tested) | — |
+| T31 images | `<Image>` with `sizes` | `components/items/Picture.tsx`: `<picture>` with AVIF + WebP `srcset`s from `src/data/project-images.ts` (generated by `scripts/optimize-images.mjs`); WebP is the fallback format | the variants already exist at build time, so `next/image`'s on-demand optimiser would repeat the work and tie the site to a host that runs it. Deliberate exception to CLAUDE rule 9 |
+| T31 data | image metadata in `projects.ts` | in `project-images.ts` (generated, no runtime imports), merged by `data/index.ts` `withImage()` | `scripts/check-i18n.mjs` loads `projects.ts` with Node's type stripping, which cannot resolve extensionless imports; the generated file needs no hand edits |
+| T31 originals | outside `public/` | `assets-src/` (committed, not served) | regenerating needs them; they were already in git history. Move to LFS if the repo grows |
+| T32 validation | the same zod schema on both sides | yes, but `zod/mini` with **named** imports, and the form loads the module with `import()` on first focus | classic `zod` (and `import * as z`) was 25 % of the initial JS (T34) |
+| T32 errors | generic 400/429/500 | the client maps the **status** to a translated message (`EmailForm.messages.{validationError,rateLimited,error}`); the server's English text is never shown | i18n; nothing from the server can reach the page |
+| T32 rate limit | in memory | `lib/rate-limit.ts`, 3 / IP / 10 min, per server instance (documented in `.env.example`) | serverless gives each warm instance its own counters: slows casual abuse, is not a guarantee. Swap `hit()` for a shared store if it is ever abused |
+| T33 | — | `LanguageSelector` buttons now read "PT, Português" (WCAG 2.5.3 Label in Name); form errors carry `aria-invalid` + `aria-describedby`; the form status is an always-present `aria-live` region; nav rail on a blurred pane; skills group headings `--star`; `IconsProvider` icons `aria-hidden` | found by axe / the keyboard specs / `contrast-audit.mjs` |
+| T34 | `@next/bundle-analyzer` | none — `next experimental-analyze` exists for Turbopack, and `scripts/check-bundle.mjs` is the CI guard (initial JS, `three` placement, lazy chunk budgets) | the analyzer plugin is webpack-only |
+| T35 | Playwright against `next build && next start` | as planned; `PW_CHANNEL=chrome` uses the installed Chrome, CI installs Chromium; the WebGL specs use software GL there | — |
+| T36 | — | `check:i18n` stays (it prints the `TODO(content)` list) *and* runs inside Vitest (`tests/unit/i18n.test.ts`); `.gitkeep`s, `types/global.d.ts`, the barrels of `hooks/` and `stores/` removed | `knip` finds no unused dependency |
+
+**Measured at the end of M5:** see [`PERFORMANCE.md`](PERFORMANCE.md). Initial route JS **219.8 KB gzip** (§9 budget 230).

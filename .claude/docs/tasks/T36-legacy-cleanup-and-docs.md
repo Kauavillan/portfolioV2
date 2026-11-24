@@ -19,11 +19,11 @@ Remove what the new system replaced and leave the documentation reflecting the p
 New features.
 
 ## Acceptance criteria
-- [ ] None of the obsolete dependencies in `package.json`/lock; `npm ls` with no extraneous.
-- [ ] No orphan file detected by the tool; `public/` only with what is used.
-- [ ] Build/lint/types/tests green; initial JS ≤ what was measured in T34.
-- [ ] `CLAUDE.md` and `README.md` describe the project **as it is**, with no reference to "planned".
-- [ ] `GAP-ANALYSIS.md` shows P1–P8 resolved.
+- [x] None of the obsolete dependencies in `package.json`/lock; `npm ls` with no extraneous. *(`swiper`, `react-scroll`, `motion` + `framer-motion`, `@types/react-scroll`; `npm ls` clean)*
+- [x] No orphan file detected by the tool; `public/` only with what is used. *(`knip` lists no unused file or dependency in `src/`/`public/`; its unused-export list is types, test hooks and barrels)*
+- [x] Build/lint/types/tests green; initial JS ≤ what was measured in T34. *(initial JS 219.8 KB, down from 290.8)*
+- [x] `CLAUDE.md` and `README.md` describe the project **as it is**, with no reference to "planned". *(`CLAUDE.md`, `README.md`)*
+- [x] `GAP-ANALYSIS.md` shows P1–P8 resolved. *(`GAP-ANALYSIS.md`)*
 
 ## Technical notes
 - Do the removal in small commits (one per group) to make reverting easier.

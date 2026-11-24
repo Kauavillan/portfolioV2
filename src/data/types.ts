@@ -22,12 +22,23 @@ export type Evidence = "shipped" | "stated";
 
 export type ProjectType = "professional" | "personal";
 
-export interface ProjectImage {
-  /** Path under /public. */
+/**
+ * An image optimized by `scripts/optimize-images.mjs`: files
+ * `<src>-<width>.avif` and `<src>-<width>.webp` exist for every entry of `widths`.
+ */
+export interface OptimizedImage {
+  /** Path under /public, without width suffix or extension. */
   src: string;
+  /** Size of the widest variant (the aspect ratio is the same for all). */
   width: number;
   height: number;
+  /** Generated widths in px, ascending. */
+  widths: readonly number[];
+  /** Optional 3D texture path under /public (≤ 1024 px). */
+  texture?: string;
 }
+
+export type ProjectImage = OptimizedImage;
 
 export interface ProjectLinks {
   website?: string;
@@ -54,8 +65,6 @@ export interface FeaturedProject extends ProjectBase {
   artifact: ArtifactKind;
   /** Two hex colors that tint the sky while the project is in focus. */
   mood: readonly [string, string];
-  /** Optional 3D texture path under /public. */
-  texture?: string;
 }
 
 /** Only listed in the "also in the archive" block. */

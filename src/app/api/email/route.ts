@@ -1,136 +1,76 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { buildContactEmail } from "@lib/email";
+import { createRateLimiter } from "@lib/rate-limit";
+import { parseEmailRequest } from "@/validations/emailForm";
+
+// Responses carry no detail on purpose: the client maps the status code to a
+// translated message (400 → check the fields, 429 → wait, anything else → retry).
+
+const REQUIRED_ENV = [
+  "EMAIL_ADDRESS_RECEIVER",
+  "EMAIL_ADDRESS_SENDER",
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "GMAIL_APP_PASSWORD",
+] as const;
+
+/** 3 messages per IP every 10 minutes (per server instance, see rate-limit.ts). */
+const limiter = createRateLimiter({ limit: 3, windowMs: 10 * 60 * 1000 });
+
+/** The largest legitimate body is ~4.4 KB of JSON; anything bigger is abuse. */
+const MAX_BODY_CHARS = 16_000;
+
+function clientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || req.headers.get("x-real-ip") || "unknown";
+}
+
+const fail = (status: number, error: string) =>
+  NextResponse.json({ error }, { status });
 
 export async function POST(req: NextRequest) {
-  if (!process.env.EMAIL_ADDRESS_RECEIVER) {
-    return new Response("Email address receiver is not configured.", {
-      status: 500,
-    });
+  const missing = REQUIRED_ENV.filter((name) => !process.env[name]);
+  const port = Number(process.env.SMTP_PORT);
+  if (missing.length > 0 || !Number.isInteger(port) || port <= 0) {
+    // Server-side only: names of the variables, never their values.
+    console.error(
+      "Contact API misconfigured:",
+      missing.length > 0 ? `missing ${missing.join(", ")}` : "SMTP_PORT is not a port number"
+    );
+    return fail(500, "Failed to send email");
   }
-  if (!process.env.EMAIL_ADDRESS_SENDER) {
-    return new Response("Email address sender is not configured.", {
-      status: 500,
-    });
+
+  const { ok, retryAfterSec } = limiter.hit(clientIp(req));
+  if (!ok) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(retryAfterSec) } }
+    );
   }
-  if (!process.env.SMTP_HOST) {
-    return new Response("SMTP host is not configured.", { status: 500 });
+
+  let payload: unknown;
+  try {
+    const raw = await req.text();
+    if (raw.length > MAX_BODY_CHARS) return fail(400, "Invalid request");
+    payload = JSON.parse(raw);
+  } catch {
+    return fail(400, "Invalid request");
   }
-  if (!process.env.SMTP_PORT) {
-    return new Response("SMTP port is not configured.", { status: 500 });
+
+  // Honeypot: a filled hidden field means a bot. Answer as if it worked so it
+  // learns nothing, and send nothing.
+  const honeypot = (payload as { website?: unknown } | null)?.website;
+  if (typeof honeypot === "string" && honeypot.trim() !== "") {
+    return NextResponse.json({ success: true }, { status: 200 });
   }
-  if (!process.env.GMAIL_APP_PASSWORD) {
-    return new Response("SMTP pass is not configured.", { status: 500 });
-  }
+
+  const request = parseEmailRequest(payload);
+  if (!request) return fail(400, "Invalid request");
+
+  const email = buildContactEmail(request);
 
   try {
-    const { contactBackEmail, subject, message } = await req.json();
-
-    // Validation
-    if (!subject || !message) {
-      return NextResponse.json(
-        { error: "Subject and message are required" },
-        { status: 400 }
-      );
-    }
-
-    const emailHtml = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <style>
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-              line-height: 1.6;
-              color: #333;
-              max-width: 600px;
-              margin: 0 auto;
-              padding: 20px;
-            }
-            .container {
-              background: #ffffff;
-              border-radius: 8px;
-              padding: 30px;
-              box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            }
-            .header {
-              border-bottom: 3px solid #4F46E5;
-              padding-bottom: 20px;
-              margin-bottom: 30px;
-            }
-            .header h1 {
-              margin: 0;
-              color: #4F46E5;
-              font-size: 24px;
-            }
-            .contact-email {
-              background: #F3F4F6;
-              border-left: 4px solid #10B981;
-              padding: 15px 20px;
-              margin: 20px 0;
-              border-radius: 4px;
-            }
-            .contact-email strong {
-              color: #10B981;
-              font-size: 16px;
-            }
-            .contact-email a {
-              color: #059669;
-              text-decoration: none;
-              font-weight: 600;
-            }
-            .message-content {
-              background: #F9FAFB;
-              padding: 20px;
-              border-radius: 6px;
-              margin: 20px 0;
-              white-space: pre-wrap;
-              word-wrap: break-word;
-            }
-            .footer {
-              margin-top: 30px;
-              padding-top: 20px;
-              border-top: 1px solid #E5E7EB;
-              font-size: 12px;
-              color: #6B7280;
-              text-align: center;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>📬 Nova Mensagem do Portfólio</h1>
-            </div>
-            
-            ${
-              contactBackEmail
-                ? `
-            <div class="contact-email">
-              <strong>📧 Email para Resposta:</strong><br>
-              <a href="mailto:${contactBackEmail}">${contactBackEmail}</a>
-            </div>
-            `
-                : ""
-            }
-            
-            <div class="message-content">
-              <strong>Mensagem:</strong><br><br>
-              ${message}
-            </div>
-            
-            <div class="footer">
-              Enviado através do formulário de contato do seu portfólio
-            </div>
-          </div>
-        </body>
-      </html>
-    `;
-
-    const port = Number(process.env.SMTP_PORT);
-    if (!Number.isFinite(port)) {
-      return new Response("SMTP port must be a number.", { status: 500 });
-    }
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port,
@@ -141,20 +81,18 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const info = await transporter.sendMail({
+    await transporter.sendMail({
       from: process.env.EMAIL_ADDRESS_SENDER,
       to: process.env.EMAIL_ADDRESS_RECEIVER,
-      subject: subject,
-      html: emailHtml,
-      replyTo: contactBackEmail || undefined,
+      subject: email.subject,
+      text: email.text,
+      html: email.html,
+      replyTo: email.replyTo,
     });
 
-    return NextResponse.json({ success: true, data: info }, { status: 200 });
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error("Email sending error:", error);
-    return NextResponse.json(
-      { error: "Failed to send email" },
-      { status: 500 }
-    );
+    return fail(500, "Failed to send email");
   }
 }

@@ -75,7 +75,6 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "src/types/global.d.ts",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [

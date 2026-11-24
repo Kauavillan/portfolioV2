@@ -87,6 +87,12 @@
   border-radius: var(--radius);
   background: var(--ink-3);
 
+  // `<picture>` must not become the grid item: the image keeps sizing itself
+  // against the figure, as it did when it was a bare <img>.
+  picture {
+    display: contents;
+  }
+
   img {
     width: 100%;
     height: auto;

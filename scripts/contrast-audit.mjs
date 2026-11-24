@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+// Contrast audit of the text OVER THE 3D SCENE (T33).
+//
+// axe checks contrast against CSS colours; here the background is a live WebGL
+// canvas that changes with every station. So for each `[data-station]`:
+//   1. scroll it to the middle of the viewport and wait for the camera to settle;
+//   2. read every visible text element (colour, size, weight, box);
+//   3. make all text transparent and take a screenshot: what is left is exactly
+//      the pixels behind the text (canvas + scrims + button fills);
+//   4. per element, take the WORST background pixel in its box (95th percentile
+//      of luminance for light text) and compute the WCAG contrast ratio of the
+//      text colour (alpha blended over that pixel). AA: 4.5:1, or 3:1 for large
+//      text (≥ 24 px, or ≥ 18.66 px bold).
+//
+//   npm run build && npx next start -p 3100 &
+//   node scripts/contrast-audit.mjs [--url http://localhost:3100] [--path /pt] [--width 390]
+//
+// Needs a GPU (default: Metal via Chrome on macOS; PW_GL=swiftshader for software).
+
+import { chromium } from "@playwright/test";
+import sharp from "sharp";
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
+};
+const BASE = opt("url", "http://localhost:3100");
+const PATH = opt("path", "/");
+const WIDTH = Number(opt("width", 1440));
+const HEIGHT = WIDTH < 900 ? 844 : 900;
+const GL =
+  process.env.PW_GL === "swiftshader"
+    ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+    : ["--use-angle=metal", "--disable-gpu-sandbox", "--ignore-gpu-blocklist"];
+
+const lin = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined, args: GL });
+const context = await browser.newContext({
+  viewport: { width: WIDTH, height: HEIGHT },
+  deviceScaleFactor: 1,
+  isMobile: WIDTH < 900,
+  hasTouch: WIDTH < 900,
+});
+const page = await context.newPage();
+await page.goto(BASE + PATH + "#about", { waitUntil: "load" }); // a hash: no intro
+await page.waitForFunction(() => !!document.querySelector("[data-world].is-ready canvas") || document.documentElement.classList.contains("no-webgl"), undefined, { timeout: 60_000 });
+await page.waitForTimeout(2000);
+
+const stations = await page.evaluate(() => [...document.querySelectorAll("[data-station]")].map((el) => el.getAttribute("data-station")));
+const failures = [];
+let checked = 0;
+const perStation = [];
+
+for (const station of stations) {
+  await page.evaluate((s) => {
+    const el = document.querySelector(`[data-station="${s}"]`);
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+  }, station);
+  await page.waitForTimeout(3800); // Lenis + camera settle (the rig smooths with a time constant of ~1 s)
+
+  const texts = await page.evaluate(() => {
+    const out = [];
+    const vw = innerWidth, vh = innerHeight;
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.closest("dialog:not([open]), [inert], script, style, svg")) continue;
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
+      if (own.length === 0) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || cs.display === "none") continue;
+      let opacity = 1;
+      for (let a = el; a; a = a.parentElement) opacity *= Number(getComputedStyle(a).opacity);
+      if (opacity < 0.95) continue; // mid-reveal: judged when it is at rest
+      // Union of the text's own ranges (an element may be larger than its text).
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      const x0 = Math.max(0, r.left), y0 = Math.max(0, r.top), x1 = Math.min(vw, r.right), y1 = Math.min(vh, r.bottom);
+      if (x1 - x0 < 2 || y1 - y0 < 2) continue;
+      out.push({
+        text: own.map((n) => n.textContent.trim()).join(" ").slice(0, 48),
+        tag: el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0].replace(/^.*__/, "") : ""),
+        color: cs.color,
+        size: parseFloat(cs.fontSize),
+        weight: Number(cs.fontWeight),
+        decorative: !!el.closest('[aria-hidden="true"]'),
+        box: [Math.floor(x0), Math.floor(y0), Math.ceil(x1), Math.ceil(y1)],
+      });
+    }
+    return out;
+  });
+
+  await page.addStyleTag({
+    content: "*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}",
+  }).then(async (handle) => {
+    await page.waitForTimeout(150);
+    const png = await page.screenshot({ type: "png" });
+    await handle.evaluate((n) => n.remove());
+    const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let worst = Infinity;
+    let n = 0;
+    for (const t of texts) {
+      const m = t.color.match(/rgba?\(([^)]+)\)/);
+      if (!m) continue;
+      const parts = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+      const [tr, tg, tb] = parts;
+      const alpha = parts.length > 3 ? parts[3] : 1;
+      const lums = [];
+      for (let y = t.box[1]; y < t.box[3] && y < info.height; y++) {
+        for (let x = t.box[0]; x < t.box[2] && x < info.width; x++) {
+          const i = (y * info.width + x) * info.channels;
+          lums.push([lum(data[i], data[i + 1], data[i + 2]), i]);
+        }
+      }
+      if (lums.length === 0) continue;
+      lums.sort((a, b) => a[0] - b[0]);
+      const textLight = lum(tr, tg, tb) > 0.4;
+      // Worst case for light text = the brightest background; for dark text = the darkest.
+      const pick = lums[textLight ? Math.floor(lums.length * 0.95) : Math.floor(lums.length * 0.05)];
+      const i = pick[1];
+      const bg = [data[i], data[i + 1], data[i + 2]];
+      const eff = [tr, tg, tb].map((c, k) => c * alpha + bg[k] * (1 - alpha));
+      const cr = ratio(lum(...eff), lum(...bg));
+      const large = t.size >= 24 || (t.size >= 18.66 && t.weight >= 700);
+      const need = large ? 3 : 4.5;
+      checked++;
+      n++;
+      worst = Math.min(worst, cr / need);
+      if (cr < need) failures.push({ station, ...t, ratio: cr, need });
+    }
+    perStation.push([station, n, worst === Infinity ? "—" : (worst >= 1 ? "ok" : "FAIL")]);
+  });
+}
+await browser.close();
+
+console.log(`\n${PATH} at ${WIDTH}px — ${checked} text elements over ${stations.length} stations\n`);
+console.log("| station | texts | result |\n|---|---|---|");
+for (const [s, n, r] of perStation) console.log(`| ${s} | ${n} | ${r} |`);
+if (failures.length) {
+  console.log(`\n${failures.length} below AA:\n`);
+  console.log("| station | element | text | size | colour | ratio | needs |\n|---|---|---|---|---|---|---|");
+  for (const f of failures.sort((a, b) => a.ratio - b.ratio)) {
+    console.log(`| ${f.station} | ${f.tag}${f.decorative ? " (aria-hidden)" : ""} | ${f.text} | ${f.size}px/${f.weight} | ${f.color} | ${f.ratio.toFixed(2)} | ${f.need} |`);
+  }
+  process.exitCode = 1;
+} else {
+  console.log("\n✔ every text element meets WCAG AA over the scene");
+}

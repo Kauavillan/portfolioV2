@@ -294,12 +294,15 @@
     "messages": {
       "success": "Mensagem enviada com sucesso! Muito obrigado pelo seu contato.",
       "error": "Houve um erro ao enviar a mensagem. Tente novamente mais tarde.",
-      "validationError": "Verifique os campos do formulário."
+      "validationError": "Verifique os campos do formulário.",
+      "rateLimited": "Muitas mensagens em pouco tempo. Tente novamente em alguns minutos."
     }
   },
   "Validations": {
     "subjectRequired": "O assunto é obrigatório",
     "messageRequired": "A mensagem é obrigatória",
-    "returnEmailInvalid": "Email inválido"
+    "returnEmailInvalid": "Email inválido",
+    "subjectTooLong": "O assunto é muito longo",
+    "messageTooLong": "A mensagem é muito longa"
   }
 }

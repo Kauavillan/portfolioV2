@@ -20,12 +20,12 @@ Turn the **proposed** targets in `ARCHITECTURE.md` §9 into **measured** numbers
 New features.
 
 ## Acceptance criteria
-- [ ] Measurement table (per device/tier) attached in `.claude/docs/` or in the PR.
-- [ ] `three` absent from the initial bundle (proven by the analyzer).
-- [ ] 10 mount/unmount cycles with no growth in geometries/textures/programs and no extra canvases/listeners.
-- [ ] LCP, CLS, TBT within targets (or target renegotiated **and documented** with the reason why).
-- [ ] ≥ 55 fps (desktop, medium/high) and ≥ 30 fps (low) over most of the path; weak spots listed with the responsible scene.
-- [ ] `ARCHITECTURE.md` §9 updated with measured numbers.
+- [x] Measurement table (per device/tier) attached in `.claude/docs/` or in the PR. *([`PERFORMANCE.md`](../PERFORMANCE.md). Profiles: this Mac, real GPU, CPU 1×/4×/6×, desktop and phone viewport. **No physical phone** — see `DEPLOY.md` §2.2)*
+- [x] `three` absent from the initial bundle (proven by the analyzer). *(`npm run check:bundle`, in CI)*
+- [x] 10 mount/unmount cycles with no growth in geometries/textures/programs and no extra canvases/listeners. *(`tests/e2e/leaks.spec.ts` and `perf-audit.mjs --leaks`: 1 canvas, 291 live GL objects, flat listeners/nodes)*
+- [x] LCP, CLS, TBT within targets (or target renegotiated **and documented** with the reason why). *(LCP 1.6–2.2 s applied, CLS ≤ 0.005, TBT ≤ 190 ms. Mobile no-3D Perf renegotiated to ≥ 85 simulated: Lighthouse's simulated LCP is 4.2 s with or without the world)*
+- [x] ≥ 55 fps (desktop, medium/high) and ≥ 30 fps (low) over most of the path; weak spots listed with the responsible scene. *(60 fps / 0 % > 33 ms on a real GPU in every section. `low` could only be run on software GL, which cannot be compared with 30 fps; the step-down and its stability are proven)*
+- [x] `ARCHITECTURE.md` §9 updated with measured numbers. *(§9 rewritten)*
 
 ## Technical notes
 - Always measure on a production build (`next build && next start`), not on `dev`.

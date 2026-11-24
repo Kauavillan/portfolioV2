@@ -1,7 +1,8 @@
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ATTR, attr } from "@lib/contract";
+import { AVATAR_IMAGE } from "@data/index";
 import { PROFILE } from "@data/profile";
+import Picture from "@components/items/Picture";
 import richT from "@/utils/richTextTranslationHandler";
 import { isVisible } from "@/utils/content";
 import Region from "./Region";
@@ -23,12 +24,10 @@ export default function About() {
       <SectionHeader id="about" headingId="about-title" title={t("title")} />
 
       <div className={styles.person} {...attr(ATTR.reveal)}>
-        <Image
+        <Picture
           className={styles.avatar}
-          src="/img/profile-avatar.png"
+          image={AVATAR_IMAGE}
           alt={PROFILE.name}
-          width={176}
-          height={176}
           sizes="88px"
         />
       </div>

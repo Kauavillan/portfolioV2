@@ -30,6 +30,7 @@ export default function Input<TFieldValues extends FieldValues>({
   rows = 5,
 }: InputProps<TFieldValues>) {
   const id = useId();
+  const errorId = `${id}-error`;
   const t = useTranslations("Validations");
   return (
     <div className={styles.input}>
@@ -54,6 +55,8 @@ export default function Input<TFieldValues extends FieldValues>({
                   name={field.name}
                   ref={field.ref}
                   className={hasError ? styles.errorInput : ""}
+                  aria-invalid={hasError || undefined}
+                  aria-describedby={hasError ? errorId : undefined}
                 />
               ) : (
                 <input
@@ -68,10 +71,12 @@ export default function Input<TFieldValues extends FieldValues>({
                   name={field.name}
                   ref={field.ref}
                   className={hasError ? styles.errorInput : ""}
+                  aria-invalid={hasError || undefined}
+                  aria-describedby={hasError ? errorId : undefined}
                 />
               )}
               {fieldState.error?.message ? (
-                <small role="alert" className={styles.errorText}>
+                <small id={errorId} role="alert" className={styles.errorText}>
                   {t(fieldState.error.message)}
                 </small>
               ) : null}

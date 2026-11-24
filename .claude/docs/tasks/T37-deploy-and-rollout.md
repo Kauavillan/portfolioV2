@@ -31,3 +31,16 @@ New features.
 
 ## Reading
 `.claude/docs/ARCHITECTURE.md` §10 · `.claude/docs/tasks/T33`, `T34`.
+
+## Status (2026-11-24) — prepared, not published
+
+Everything that can be done from the repository is done; the rest needs your accounts, secrets and real devices. [`DEPLOY.md`](../DEPLOY.md) is the runbook: env var table, the real-device checklist, the production smoke test, merge/tag steps and the rollback ladder.
+
+- [x] Kill switch checked locally: `NEXT_PUBLIC_DISABLE_WORLD=1` builds with no three.js chunk (`check-bundle --expect-no-world`), and the site runs as plain 2D. **Still to do on the preview.**
+- [x] Rollback procedure written (`DEPLOY.md` §4). The `v2-final` / `v3.0.0` tags are yours to create (§2.3).
+- [x] No secret in the tree or the history; `.env.example` has names only.
+- [ ] Preview approved on real devices; T33/T34 re-run there.
+- [ ] Form sends a real email in production.
+- [ ] OG/SEO correct in both languages in production (and ⚑ the OG card and icon approved).
+- [ ] Tag created; domain checked.
+

@@ -294,12 +294,15 @@
     "messages": {
       "success": "Message sent successfully! Thank you very much for contacting me.",
       "error": "There was an error sending the message. Please try again later.",
-      "validationError": "Please check the form fields."
+      "validationError": "Please check the form fields.",
+      "rateLimited": "Too many messages in a short time. Please try again in a few minutes."
     }
   },
   "Validations": {
     "subjectRequired": "The subject is required",
     "messageRequired": "The message is required",
-    "returnEmailInvalid": "Invalid email"
+    "returnEmailInvalid": "Invalid email",
+    "subjectTooLong": "The subject is too long",
+    "messageTooLong": "The message is too long"
   }
 }

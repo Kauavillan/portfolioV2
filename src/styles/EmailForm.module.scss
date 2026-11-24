@@ -65,3 +65,20 @@ $form-shadow: 0 8px 37px 10px color-mix(in srgb, var(--star) 6%, transparent);
   font-size: 0.95rem;
   color: var(--success);
 }
+
+// Honeypot (see EmailForm): out of sight and out of the tab order, but still
+// in the DOM, because that is what bots fill in.
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.status {
+  // No layout shift while the live region is empty.
+  &:empty {
+    display: none;
+  }
+}

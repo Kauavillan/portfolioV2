@@ -20,7 +20,7 @@ Each task has its own file in [`tasks/`](tasks/). Sizes are **relative estimates
 | **M2 — 3D vertical slice** | World loads on demand; camera flies between *home* and *about*; adaptive quality | T15–T20 | ✅ yes (partial world) |
 | **M3 — Full world** | Clickable 3D projects, skills constellation, journey helix, contact portal, bloom | T21–T26 | ✅ yes |
 | **M4 — Intro and sound** | Cinematic fly-in and procedural spatial audio | T27–T29 | ✅ yes |
-| **M5 — Release** | SEO/PWA, assets, hardened API, a11y, performance, tests/CI, cleanup, deploy | T30–T37 | ✅ release |
+| **M5 — Release** | SEO/PWA, assets, hardened API, a11y, performance, tests/CI, cleanup, deploy | T30–T37 | ✅ release — T30–T36 done; T37 is prepared ([`DEPLOY.md`](DEPLOY.md)), the publishing itself is the owner's |
 
 > T30, T31 and T32 do not depend on 3D: they can run in parallel already during M1.
 
@@ -67,14 +67,14 @@ Each task has its own file in [`tasks/`](tasks/). Sizes are **relative estimates
 
 ## Phase 4 — Release (M5)
 
-- [ ] [T30 — SEO, PWA and structured data](tasks/T30-seo-pwa-jsonld.md) ⚑ · M · T04, T05
-- [ ] [T31 — Asset optimization](tasks/T31-asset-optimization.md) ⚑ · M · T04
-- [ ] [T32 — Harden the contact API](tasks/T32-harden-contact-api.md) · M · T13
-- [ ] [T33 — Accessibility and reduced-motion audit](tasks/T33-accessibility-and-reduced-motion-audit.md) · L · T25, T27, T29
-- [ ] [T34 — Performance budget and leak audit](tasks/T34-performance-budget-and-leak-audit.md) · L · T26, T27, T28
-- [ ] [T35 — Tests and CI](tasks/T35-tests-and-ci.md) · L · T16 (grows until the end)
-- [ ] [T36 — Legacy cleanup and final docs](tasks/T36-legacy-cleanup-and-docs.md) · M · all features
-- [ ] [T37 — Deploy and rollout](tasks/T37-deploy-and-rollout.md) · S · T36
+- [x] [T30 — SEO, PWA and structured data](tasks/T30-seo-pwa-jsonld.md) ⚑ · M · T04, T05
+- [x] [T31 — Asset optimization](tasks/T31-asset-optimization.md) ⚑ · M · T04
+- [x] [T32 — Harden the contact API](tasks/T32-harden-contact-api.md) · M · T13
+- [x] [T33 — Accessibility and reduced-motion audit](tasks/T33-accessibility-and-reduced-motion-audit.md) · L · T25, T27, T29
+- [x] [T34 — Performance budget and leak audit](tasks/T34-performance-budget-and-leak-audit.md) · L · T26, T27, T28
+- [x] [T35 — Tests and CI](tasks/T35-tests-and-ci.md) · L · T16 (grows until the end)
+- [x] [T36 — Legacy cleanup and final docs](tasks/T36-legacy-cleanup-and-docs.md) · M · all features
+- [~] [T37 — Deploy and rollout](tasks/T37-deploy-and-rollout.md) · S · T36
 
 ## Dependencies (critical path in bold)
 
