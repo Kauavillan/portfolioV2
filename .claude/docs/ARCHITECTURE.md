@@ -33,7 +33,7 @@ src/
 │  ├─ sections/     # Hero, About, Work, Skills, Journey, Contact        (server)
 │  ├─ case/         # CaseDialog(s)                                      (client)
 │  ├─ sound/        # SoundControl                                       (client)
-│  └─ items/        # atoms: Button, Input, EmailForm, LanguageSelector…
+│  └─ items/        # atoms: Button, Input, EmailForm, LanguageSwitch…
 ├─ controllers/     # client "no UI": ScrollProvider, RevealController, IntroController, WorldCanvas
 ├─ world/           # three.js ENGINE — client only, ALWAYS via dynamic import()
 │  ├─ index.ts      # export createWorld (single public entry point)
@@ -303,7 +303,7 @@ For GSAP, use `gsap.context()` (or `useGSAP`) and `ctx.revert()` in the cleanup.
 | §6.1 `Region.update` | `update(t, active, dt)` | `update(t, active, dt, stationKey)` | the work region has one station per project: an artifact animates fully only while *its* station is in focus, and `active` alone cannot say which |
 | §6.1 `Region` | — | + optional `fade`, `setViewport`; `WorkRegion` (`pickables`, `setHover`, `projectEmitters`) and `SkillsRegion` (`light`) extend it | scenes that need more than the base contract keep it out of every other scene |
 | §6.1 `WorldHandle` | `emitters` per sector | + `projectEmitters` (one source per project) | T21 asks for one emitter per project (T28 will use them) |
-| T21 far scenes | — | `Region.fade {near, far, cull?}` scales a whole region by its camera distance (work artifacts do it per artifact: full within 70, gone beyond 135; skills/journey/contact: 100 → 150) | fogged objects fade to `--ink`, which is darker than the nebula behind them: every later scene showed up as dark silhouettes stacked in front of the one in focus (home showed all five artifacts, the journey helix had the contact torus behind it) |
+| T21 far scenes | — | `Region.fade {near, far, cull?}` scales a whole region by its camera distance (the work corridor does it as one scene — from the camera's distance to its NEAREST artifact: all five at full size within 100, all gone beyond 160, each scaled about its own centre so none moves; its objects and dashed line are also fog-free, or the far ones would turn into silhouettes; skills/journey/contact: 100 → 150) | fogged objects fade to `--ink`, which is darker than the nebula behind them: every later scene showed up as dark silhouettes stacked in front of the one in focus (home showed all five artifacts, the journey helix had the contact torus behind it) |
 | T21 / T23 culling | — | a faded region is also *hidden* — but only after the compile stage, and never when it owns a light (journey) | `compile` only prepares what is visible (hidden at boot ⇒ 19 shaders compiled lazily during the first tour), and a light's visibility changes every lit material's program. Measured: 41 → 75 draw calls at home without culling |
 | T21 stations | `offset −9`, camera `center+(−6,3,52)` | camera offset as planned, `offset −6` like M2; entry station `work` 80 units from the first artifact (not 130) | −6 keeps the object between the text and the nav rail; at 130 the first artifact was a speck |
 | T21 textures | optional texture ≤ 1024 px | `loadProjectTexture` resolves `null` for anything larger; only `phone-pass` shows its image (magipass.png, 512 px) | the other screenshots are 1863–2926 px wide (T31 produces the optimized variants); the loader never blocks the boot and a late texture is disposed if the world is gone |
@@ -314,7 +314,7 @@ For GSAP, use `gsap.context()` (or `useGSAP`) and `ctx.revert()` in the cleanup.
 | T22 wiring | listeners on the chips | delegated on `document` (`controllers/skill-bridge.ts`); touch has no hover, a tap reaches the star through focus | the chips are replaced on a language switch; verified on `/pt` |
 | T23 tube | 400 segments, fewer on low | 240 segments, built once | the geometry is built before the tier is known; 240 is indistinguishable on a 0.07-radius tube |
 | T24 portal | `uOpen` 0→1 | + colour capped at 0.85 / alpha at 0.9 so bloom cannot blow out the form; opens at 2.1/s (95 % in ≈ 1.4 s) and closes the same way; the contact station is 82 units away (not 70) | the torus (radius 18) overlapped the form at 70 |
-| T25 gating | raycast whenever the pointer is free | only while the camera is in the work corridor (active station ∈ work region) | objects seen through the fog from the home or skills station are not clickable, and a click never opens a case other than the article on screen |
+| T25 gating | raycast whenever the pointer is free | only while the camera is in the work corridor (active station ∈ work region) | objects of the corridor are not pickable from the home or skills station, where they are hidden. Inside the corridor every visible object is pickable and opens its own case (all five are on screen from any of its stations) |
 | T25 events | ignore `a, button, input, label, dialog, p, h1–h3, li, [data-no-pick]` | + `textarea, select, h4`; keyboard clicks (`detail === 0`) ignored; a hover is re-resolved when the camera moves under a resting pointer; the pointer leaving the window clears it | a scroll can bring an object under a stationary pointer; a focused control's Enter must never pick |
 | T25 opener | `openCase(id, opener?)` | `controllers/case-actions.ts` `openCaseFile` is shared by the buttons, the deep link and the 3D; a 3D pick uses that article's own "Open case file" button as the opener | focus returns somewhere sensible on close instead of `body`; one place writes the `#case-<id>` hash |
 | T26 composer | `EffectComposer → RenderPass → UnrealBloomPass → OutputPass` | + 4× MSAA half-float target, + a last dither pass, `renderer.toneMapping` untouched; variants compiled on load; dropped (not kept) when the tier falls | the canvas' own antialiasing does not reach a render target; the `OutputPass` is the only place tone mapping and sRGB happen (a render target gets neither), so there is no double tone mapping; the sky's own ±½ LSB dither is applied *after* its sRGB encode in the direct path (`uDither`), which only works there — in the linear target it lifted dark values by ~15/255 — so the composer path dithers last, in display space |
@@ -364,5 +364,27 @@ For GSAP, use `gsap.context()` (or `useGSAP`) and `ctx.revert()` in the cleanup.
 | T34 | `@next/bundle-analyzer` | none — `next experimental-analyze` exists for Turbopack, and `scripts/check-bundle.mjs` is the CI guard (initial JS, `three` placement, lazy chunk budgets) | the analyzer plugin is webpack-only |
 | T35 | Playwright against `next build && next start` | as planned; `PW_CHANNEL=chrome` uses the installed Chrome, CI installs Chromium; the WebGL specs use software GL there | — |
 | T36 | — | `check:i18n` stays (it prints the `TODO(content)` list) *and* runs inside Vitest (`tests/unit/i18n.test.ts`); `.gitkeep`s, `types/global.d.ts`, the barrels of `hooks/` and `stores/` removed | `knip` finds no unused dependency |
+
+### After M5 — language switch (post-release polish)
+
+| | Before | Now | Why |
+|---|---|---|---|
+| Language control | `LanguageSelector`: a pill that grew on hover/focus/press to reveal the other language | `LanguageSwitch` (`components/items/LanguageSwitch.tsx`, `styles/LanguageSwitch.module.scss`, pure logic in `lib/language-switch.ts`): a **fixed-size** segmented control — every language always visible, a thumb slides under the labels | on hover the old pill went from 42 to 83 px and pushed the CTA 40 px to the left; it was also 42 px tall next to 48 px controls. Now 90 × 48 px like the CTA and the Menu button, and hovering, focusing or switching moves nothing |
+| Animation | width / padding / opacity transitions (layout on every frame) | one `transform` transition on the thumb (450 ms, `--ease-out-expo`) + a colour cross-fade; reduced motion: the thumb lands at once | compositor-only; no neighbour is re-laid out |
+| Locale change | navigated at once; the remount cut any animation | the choice shows immediately, navigation fires after 360 ms (0 with reduced motion) so the new instance mounts exactly where the old thumb stopped; pressing the other language again before that cancels the navigation | the `[locale]` segment change remounts the whole page, control included |
+| After the remount | the hash was restored | the hash is restored **and** keyboard users get focus back on the active segment (one `sessionStorage` entry, ignored after 10 s) | focus was lost with the old buttons |
+
+Initial route JS after this change: **219.6 KB gzip**. Verified in a production build (e2e: size never changes on hover/focus, route + hash kept both ways, keyboard focus kept) and with `contrast-audit.mjs` at 1440 px, 390 px and `/pt`.
+
+### After M5 — home star and rings (post-release polish)
+
+| | Before | Now | Why |
+|---|---|---|---|
+| Ring motion | each ring spun about its own axis (`rotation.z += dt·speed`), invisible on a smooth torus | resting tilt + per-axis angular velocity (+ a sway on the outer ring), evaluated from `t` | the reference's rings tumble on different axes; from the front the ellipses open, close and cross. Time-based, so no accumulated state |
+| Lighting | none of its own (metals reflected the bluish baked environment: navy rings) | a warm `PointLight` at the star (range 80) | glints on the metal; kept visible always, because the light count is part of every lit material's program (same rule as aperture and journey) |
+| Satellites | one dot on each ring | two moons on tilted circular orbits | reads as a small system around the star |
+| Star | cream disc with crimson blotches | saturated orange ramp, cells + veins + granulation, burning limb | ACES bleaches values near 1.0, so the ramp stays low |
+| Halo | white falloff tinted by the sprite colour | `createRadialGradientTexture` (amber → ember, computed in JS), opacity pulse | the tint made a pink haze; still no canvas / image asset |
+| Home station | `(0, 6, 60)`, offset −6 | `(0, 4, 44)`, offset −9 | the star fills about a quarter of the frame height, like the reference |
 
 **Measured at the end of M5:** see [`PERFORMANCE.md`](PERFORMANCE.md). Initial route JS **219.8 KB gzip** (§9 budget 230).
