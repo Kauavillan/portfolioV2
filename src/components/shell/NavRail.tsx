@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { ATTR, BREAKPOINT_DESKTOP, SECTION_IDS, STATE, attr, sel } from "@lib/contract";
 import { useActiveSection } from "@hooks/useActiveSection";
@@ -66,7 +66,7 @@ export default function NavRail() {
     <nav id={NAV_RAIL_ID} className={styles.rail} aria-label={t("nav.label")}>
       <ul ref={listRef}>
         {SECTION_IDS.map((id, i) => (
-          <li key={id}>
+          <li key={id} style={{ "--i": i } as CSSProperties}>
             <a
               href={`#${id}`}
               {...attr(ATTR.nav)}

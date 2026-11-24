@@ -13,7 +13,11 @@
 //      text (≥ 24 px, or ≥ 18.66 px bold).
 //
 //   npm run build && npx next start -p 3100 &
-//   node scripts/contrast-audit.mjs [--url http://localhost:3100] [--path /pt] [--width 390]
+//   node scripts/contrast-audit.mjs [--url http://localhost:3100] [--path /pt] [--width 390] [--hover-rail]
+//
+// The desktop nav rail rests invisible (opacity 0) and is skipped like any mid-reveal text;
+// `--hover-rail` keeps the pointer over it so its labels are judged too. Its labels have no pane,
+// only a text-shadow halo, so the halo is the one shadow left on while the text is hidden.
 //
 // Needs a GPU (default: Metal via Chrome on macOS; PW_GL=swiftshader for software).
 
@@ -28,6 +32,7 @@ const opt = (name, fallback) => {
 const BASE = opt("url", "http://localhost:3100");
 const PATH = opt("path", "/");
 const WIDTH = Number(opt("width", 1440));
+const HOVER_RAIL = args.includes("--hover-rail");
 const HEIGHT = WIDTH < 900 ? 844 : 900;
 const GL =
   process.env.PW_GL === "swiftshader"
@@ -37,6 +42,22 @@ const GL =
 const lin = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+// Computed colours come back as `rgb(...)`/`rgba(...)`, or as `color(srgb r g b / a)` (0–1
+// channels) when the CSS used color-mix(); anything else (oklab, display-p3…) is reported.
+const parseColor = (css) => {
+  let m = css.match(/^rgba?\(([^)]+)\)/);
+  if (m) {
+    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    return { rgb: p.slice(0, 3), alpha: p.length > 3 ? p[3] : 1 };
+  }
+  m = css.match(/^color\(srgb ([^)]+)\)/);
+  if (m) {
+    const p = m[1].split(/[ /]+/).filter(Boolean).map(Number);
+    return { rgb: p.slice(0, 3).map((v) => v * 255), alpha: p.length > 3 ? p[3] : 1 };
+  }
+  return null;
+};
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined, args: GL });
 const context = await browser.newContext({
@@ -49,9 +70,14 @@ const page = await context.newPage();
 await page.goto(BASE + PATH + "#about", { waitUntil: "load" }); // a hash: no intro
 await page.waitForFunction(() => !!document.querySelector("[data-world].is-ready canvas") || document.documentElement.classList.contains("no-webgl"), undefined, { timeout: 60_000 });
 await page.waitForTimeout(2000);
+if (HOVER_RAIL) {
+  await page.hover("nav [data-nav]"); // the pointer stays there while the stations scroll past
+  await page.waitForTimeout(2500); // the labels' reveal (1.1s + stagger)
+}
 
 const stations = await page.evaluate(() => [...document.querySelectorAll("[data-station]")].map((el) => el.getAttribute("data-station")));
 const failures = [];
+const unreadable = [];
 let checked = 0;
 const perStation = [];
 
@@ -94,7 +120,8 @@ for (const station of stations) {
   });
 
   await page.addStyleTag({
-    content: "*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}",
+    content: "*:not(nav [data-nav] span),*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}"
+      + "nav [data-nav] span{color:transparent!important;-webkit-text-fill-color:transparent!important}", // rail labels keep their halo
   }).then(async (handle) => {
     await page.waitForTimeout(150);
     const png = await page.screenshot({ type: "png" });
@@ -103,11 +130,13 @@ for (const station of stations) {
     let worst = Infinity;
     let n = 0;
     for (const t of texts) {
-      const m = t.color.match(/rgba?\(([^)]+)\)/);
-      if (!m) continue;
-      const parts = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
-      const [tr, tg, tb] = parts;
-      const alpha = parts.length > 3 ? parts[3] : 1;
+      const parsed = parseColor(t.color);
+      if (!parsed) {
+        unreadable.push({ station, ...t }); // never skip a text silently
+        continue;
+      }
+      const [tr, tg, tb] = parsed.rgb;
+      const alpha = parsed.alpha;
       const lums = [];
       for (let y = t.box[1]; y < t.box[3] && y < info.height; y++) {
         for (let x = t.box[0]; x < t.box[2] && x < info.width; x++) {
@@ -139,6 +168,11 @@ await browser.close();
 console.log(`\n${PATH} at ${WIDTH}px — ${checked} text elements over ${stations.length} stations\n`);
 console.log("| station | texts | result |\n|---|---|---|");
 for (const [s, n, r] of perStation) console.log(`| ${s} | ${n} | ${r} |`);
+if (unreadable.length) {
+  console.log(`\n⚠ ${unreadable.length} text elements NOT judged (colour format not understood):`);
+  for (const u of unreadable.slice(0, 10)) console.log(`  ${u.station} ${u.tag} "${u.text}" ${u.color}`);
+  process.exitCode = 1;
+}
 if (failures.length) {
   console.log(`\n${failures.length} below AA:\n`);
   console.log("| station | element | text | size | colour | ratio | needs |\n|---|---|---|---|---|---|---|");

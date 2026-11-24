@@ -14,16 +14,75 @@
     gap: 2px;
   }
 
-  // Text over a live 3D scene: the rail sits on a blurred, darkened pane so its
-  // small labels keep WCAG AA (4.5:1) over the brightest stations (T33, measured
-  // with scripts/contrast-audit.mjs: without it, 80 labels fell to 3.0–4.5:1).
+  // ≥ 900px: no pane at all — the rail is just ticks and labels over the scene.
+  // The padding stays so the ticks keep their position.
   @include up {
     ul {
-      padding: 6px 10px;
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      background: color-mix(in srgb, var(--ink) 74%, transparent);
-      backdrop-filter: blur(14px);
+      padding: 7px 11px;
+    }
+
+    // Without a pane the labels stay legible through a dark halo and a brighter
+    // idle colour than --muted (hover and the active item are --star, below).
+    // scripts/contrast-audit.mjs strips text-shadow, so it measures the bare
+    // scene: judge the rail with the halo on (see the T07 notes).
+    --rail-idle: color-mix(in srgb, var(--star) 86%, transparent);
+
+    .index,
+    .name {
+      text-shadow:
+        0 0 14px color-mix(in srgb, var(--ink) 95%, transparent),
+        0 0 6px color-mix(in srgb, var(--ink) 90%, transparent),
+        0 0 2px color-mix(in srgb, var(--ink) 80%, transparent);
+    }
+
+    // With a mouse the rail rests as bare ticks: the labels are invisible and
+    // shifted down. Hovering it (or keyboard focus inside it, `:focus-visible`
+    // so a click that leaves focus behind doesn't pin it open) brings them in
+    // the way body copy arrives (RevealController): opacity 0→1 and a rise from
+    // below, 1.1s expo-out, staggered 0.07s per item. Leaving is the faster
+    // reverse (0.45s ease-in, 0.03s stagger). `--i` is each item's index.
+    //
+    // Only `opacity` and `transform` change, so nothing reflows; the labels keep
+    // their box (the hover area is the whole rail) and screen readers still read
+    // them. Touch/no-hover devices keep the always-visible rail: no hover there.
+    @media (hover: hover) and (pointer: fine) {
+      --shift: 28px; // same travel as the body reveal (RevealController FROM_Y)
+
+      .index,
+      .name {
+        opacity: 0;
+        transform: translateY(var(--shift));
+        transition:
+          opacity 0.45s cubic-bezier(0.55, 0.085, 0.68, 0.53),
+          transform 0.45s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+        transition-delay: calc(var(--i, 0) * 0.03s);
+      }
+
+      &:hover,
+      &:has(a:focus-visible) {
+        .index,
+        .name {
+          opacity: 1;
+          transform: none;
+          transition:
+            opacity 1.1s var(--ease-out-expo),
+            transform 1.1s var(--ease-out-expo);
+          transition-delay: calc(var(--i, 0) * 0.07s);
+        }
+      }
+    }
+
+    // Reduced motion: a plain fade, no travel and no stagger.
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+      .index,
+      .name,
+      &:hover .index,
+      &:hover .name,
+      &:has(a:focus-visible) .index,
+      &:has(a:focus-visible) .name {
+        transform: none;
+        transition-delay: 0s;
+      }
     }
   }
 
@@ -37,7 +96,7 @@
     font-size: 0.72rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--rail-idle, var(--muted));
     transition: color 0.25s var(--ease);
 
     // The tick that grows on hover / for the active section.
