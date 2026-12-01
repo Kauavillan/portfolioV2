@@ -19,7 +19,7 @@ export default function Hud() {
         <a
           className={styles.wordmark}
           href="#home"
-          aria-label={`${PROFILE.name} — ${t("backToTop")}`}
+          aria-label={`${PROFILE.name}, ${t("backToTop")}`}
         >
           {PROFILE.name}
         </a>

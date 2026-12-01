@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { real, waitIntroDone, watchErrors } from "./helpers";
 
 for (const [path, lang, titleStart] of [
-  ["/", "en", "Kauã Villa Nova — Full Stack Developer"],
-  ["/pt", "pt", "Kauã Villa Nova — Desenvolvedor Full Stack"],
+  ["/", "en", "Kauã Villa Nova | Full Stack Developer"],
+  ["/pt", "pt", "Kauã Villa Nova | Desenvolvedor Full Stack"],
 ] as const) {
   test(`${path} loads with no console errors`, async ({ page }) => {
     const errors = watchErrors(page);

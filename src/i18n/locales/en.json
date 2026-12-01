@@ -1,7 +1,7 @@
 {
   "Meta": {
     "siteName": "Kauã Villa Nova",
-    "title": "Kauã Villa Nova — Full Stack Developer",
+    "title": "Kauã Villa Nova | Full Stack Developer",
     "description": "Portfolio of Kauã Villa Nova, a full stack developer building web and mobile products with Next.js, Expo and TypeScript. Explore selected projects, skills and contact details.",
     "jobTitle": "Full Stack Developer"
   },
@@ -55,7 +55,7 @@
   "Hero": {
     "label": "Full Stack Developer",
     "nameLabel": "Kauã Villa Nova",
-    "lead": "I build web and mobile products end to end — from the API to the interface.",
+    "lead": "I turn ideas into apps and websites people actually want to use.",
     "ctaWork": "See my work",
     "ctaContact": "Get in touch",
     "status": "Open to new projects",
@@ -63,10 +63,10 @@
     "scroll": "Scroll to explore"
   },
   "About": {
-    "title": "Hi, I'm Kauã — I build for mobile and the web.",
+    "title": "Hi, I'm Kauã. I build for mobile and the web.",
     "p1": "I am a graduate student in <highlight>Information Systems</highlight> with experience in full-stack development, focused on creating efficient and innovative solutions. Passionate about technology, I am always looking for new challenges that allow me to grow professionally and contribute to impactful projects!",
     "p2": "I have a special fondness for <highlight>mobile</highlight> and <highlight>front-end web</highlight> development, creating (from scratch, if necessary) interactive, user-friendly, and high-performance applications.",
-    "p3": "TODO(content): third paragraph — working principle",
+    "p3": "I treat <highlight>accessibility, security, and performance</highlight> as part of the design, not a final touch-up: validating input, working on any device, respecting people who prefer less motion.",
     "servicesLabel": "What I do",
     "services": {
       "mobile": {
@@ -99,7 +99,7 @@
     "projects": {
       "magipass": {
         "kind": "Mobile app · Expo",
-        "lead": "Passes that unlock exclusive offers from partner businesses — a mobile app and a REST API, built end to end."
+        "lead": "Passes that unlock exclusive offers from partner businesses: a mobile app and a REST API, built end to end."
       },
       "qrypt": {
         "kind": "QR Code security · Expo",
@@ -197,10 +197,11 @@
         "Pass purchase and management",
         "Offer browsing and redemption",
         "Sign-in through external identity providers or email and password",
-        "Three user roles — customers, registered business owners and administrators — each with its own workflows and interfaces"
+        "Three user roles (customers, registered business owners and administrators), each with its own workflows and interfaces"
       ],
       "challenges": [
-        "TODO(content): technical challenges of Magipass"
+        "Managing complex animations in the interface",
+        "Supporting a variety of payment methods"
       ],
       "outcomes": [
         "Published on the App Store and Google Play."
@@ -208,31 +209,31 @@
     },
     "qrypt": {
       "imageAlt": "QRypt logo: a QR Code with a shield in the middle",
-      "problem": "QR Codes are being abused for quishing — phishing that hides a malicious link or a fraudulent payment behind a code placed in a public spot.",
-      "role": "TODO(content): my role in QRypt",
+      "problem": "The problem is quishing: a type of phishing carried out through QR Codes. The code stores a link that redirects whoever scans it to a malicious site.",
+      "role": "I researched the topic to understand the motivation and the ways to solve the problem, then built the entire API and the mobile app.",
       "features": [
         "Mandatory authentication to create a QR Code",
         "Encryption of every generated code to protect the integrity and validity of its content",
         "Community reporting that automatically disables a code once it reaches a set number of reports"
       ],
       "challenges": [
-        "TODO(content): technical challenges of QRypt"
+        "Keeping QR Codes secure without unfairly blocking users"
       ],
       "outcomes": [
-        "TODO(content): results of QRypt"
+        "App available for download on Android, through GitHub."
       ]
     },
     "entropyle": {
       "imageAlt": "Screenshot of the Entropyle word game",
       "problem": "Word games reward a fixed strategy once you know the loop. Entropyle breaks that by changing the rules every round.",
-      "role": "TODO(content): my role in Entropyle",
+      "role": "I conceived the game and built it entirely.",
       "features": [
         "Hidden-word guessing with the classic color feedback",
-        "A random modifier every round — it might invert the letters, reveal a clue or take away a guess",
+        "A random modifier every round: it might invert the letters, reveal a clue or take away a guess",
         "Strategy that has to adapt on the fly as the rules shift"
       ],
       "challenges": [
-        "TODO(content): technical challenges of Entropyle"
+        "Finding a reliable word list for the game"
       ],
       "outcomes": [
         "Live on the web, with the source code on GitHub."

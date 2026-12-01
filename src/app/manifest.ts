@@ -6,7 +6,7 @@ import { INK } from "@lib/site";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Kauã Villa Nova — Portfolio",
+    name: "Kauã Villa Nova | Portfolio",
     short_name: "Kauã Villa Nova",
     description: "Portfolio of Kauã Villa Nova, full stack developer.",
     start_url: "/",
