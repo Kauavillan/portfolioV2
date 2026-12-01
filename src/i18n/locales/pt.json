@@ -96,10 +96,17 @@
       "title": "Também no arquivo",
       "lead": "Projetos menores e experimentos."
     },
+    "variants": {
+      "label": "Escolha qual app exibir"
+    },
     "projects": {
       "magipass": {
         "kind": "App mobile · Expo",
         "lead": "Passes que liberam ofertas exclusivas de negócios parceiros: um app mobile e uma API REST, construídos de ponta a ponta."
+      },
+      "saideira": {
+        "kind": "App mobile · Expo",
+        "lead": "Uma assinatura mensal que garante chopes grátis e outros descontos em bares e restaurantes parceiros, com mensalidades grátis quando você indica um amigo."
       },
       "qrypt": {
         "kind": "Segurança de QR Code · Expo",
@@ -205,6 +212,25 @@
       ],
       "outcomes": [
         "Publicado na App Store e no Google Play."
+      ]
+    },
+    "saideira": {
+      "imageAlt": "Logo do Saideira: um S estilizado em azul-escuro sobre fundo amarelo",
+      "problem": "Bares e restaurantes que vendem chope precisavam de um jeito de oferecer vantagens exclusivas: o cliente compra uma assinatura mensal e garante bebidas grátis nos estabelecimentos parceiros ou uma variedade de outros descontos, em um app construído sobre a estrutura do Magipass.",
+      "role": "Projetei as diferenças em relação ao Magipass e desenvolvi o app e a nova API.",
+      "features": [
+        "Compra e gerenciamento de passes mensais",
+        "Sistema de indicação que gera mensalidades grátis quando um usuário indica outro",
+        "Gerenciamento de descontos nos passes",
+        "Navegação pelos estabelecimentos, com seus eventos e ofertas atuais",
+        "Login por provedores de identidade externos ou por e-mail e senha",
+        "Três perfis de usuário (clientes, donos de negócios cadastrados e administradores), cada um com seus fluxos e interfaces"
+      ],
+      "challenges": [
+        "O gerenciamento de assinaturas e de descontos por indicação exigiu uma arquitetura desafiadora para funcionar de forma consistente, e igual, em todas as plataformas"
+      ],
+      "outcomes": [
+        "Sistema entregue com mais de 10 estabelecimentos parceiros."
       ]
     },
     "qrypt": {

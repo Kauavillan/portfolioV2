@@ -96,10 +96,17 @@
       "title": "Also in the archive",
       "lead": "Smaller projects and experiments."
     },
+    "variants": {
+      "label": "Choose which app to show"
+    },
     "projects": {
       "magipass": {
         "kind": "Mobile app · Expo",
         "lead": "Passes that unlock exclusive offers from partner businesses: a mobile app and a REST API, built end to end."
+      },
+      "saideira": {
+        "kind": "Mobile app · Expo",
+        "lead": "A monthly subscription for free draft beer and other discounts at partner bars and restaurants, with free months when you invite a friend."
       },
       "qrypt": {
         "kind": "QR Code security · Expo",
@@ -205,6 +212,25 @@
       ],
       "outcomes": [
         "Published on the App Store and Google Play."
+      ]
+    },
+    "saideira": {
+      "imageAlt": "Saideira logo: a dark blue stylised letter S on a yellow background",
+      "problem": "Bars and restaurants that serve draft beer needed a way to offer exclusive deals: customers buy a monthly subscription and get free drinks at partner venues or a range of other discounts, in an app built on Magipass's structure.",
+      "role": "I designed what sets it apart from Magipass and built the new app and its API.",
+      "features": [
+        "Purchase and management of monthly passes",
+        "Referral system that grants free months when a user invites another",
+        "Management of discounts on the passes",
+        "Browsing partner venues, with their current events and offers",
+        "Sign-in through external identity providers or email and password",
+        "Three user roles (customers, registered business owners and administrators), each with its own workflows and interfaces"
+      ],
+      "challenges": [
+        "Managing subscriptions and referral discounts took a demanding architecture to work consistently, and identically, on every platform"
+      ],
+      "outcomes": [
+        "System delivered with more than 10 partner venues."
       ]
     },
     "qrypt": {

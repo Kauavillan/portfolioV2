@@ -9,12 +9,24 @@ import {
   type Texture,
 } from "three";
 
+/** The two mood colors of one app, as linear `Color`s. */
+export interface ArtifactColors {
+  a: Color;
+  b: Color;
+}
+
 export interface ArtifactOptions {
   /** The project's two mood colors, as linear `Color`s: artifacts are tinted by them. */
-  colors: { a: Color; b: Color };
+  colors: ArtifactColors;
   reduced: boolean;
   /** Seed for any deterministic layout (the same world on every reload). */
   seed: number;
+  /**
+   * The colors of the project's further apps, in switch order (the project itself
+   * is `colors`). Only artifacts that implement `setVariant` read it; the rest
+   * ignore it and keep showing the project.
+   */
+  variants?: readonly ArtifactColors[];
 }
 
 /** One procedural 3D object, centred on the origin and roughly ±10 units wide. */
@@ -22,8 +34,17 @@ export interface Artifact {
   group: Group;
   /** `active` = this project's station is the one in focus. */
   update(t: number, active: boolean, dt: number): void;
-  /** Only called for kinds registered with `wantsTexture`, once the image has loaded. */
-  setTexture?(texture: Texture): void;
+  /**
+   * Only called for kinds registered with `wantsTexture`, once the image has loaded.
+   * `slot` is the app the image belongs to: 0 = the project, 1.. = its variants.
+   */
+  setTexture?(texture: Texture, slot?: number): void;
+  /**
+   * Which app of the project is selected (0 = the project, 1.. = its variants).
+   * The object adapts: it highlights that app and animates towards it. Optional:
+   * only artifacts that show more than one app implement it.
+   */
+  setVariant?(index: number): void;
   dispose(): void;
 }
 

@@ -14,6 +14,13 @@ export const PROJECT_IMAGES: Readonly<Record<string, OptimizedImage>> = {
     widths: [500],
     texture: "/img/projects/magipass-tex.webp"
   },
+  saideira: {
+    src: "/img/projects/saideira",
+    width: 1024,
+    height: 1024,
+    widths: [500, 800, 1024],
+    texture: "/img/projects/saideira-tex.webp"
+  },
   qrypt: {
     src: "/img/projects/qrypt",
     width: 1024,

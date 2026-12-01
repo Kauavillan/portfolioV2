@@ -1,0 +1,106 @@
+@use "./mixins" as *;
+
+// Segmented switch between the apps of one project. Same family as the language
+// switch (glass pill, hairline, a thumb that slides under the labels), but the
+// thumb is the primary accent: this is the control that changes what the page and
+// the 3D object are showing, so it should read as the main choice of the block.
+//
+// The size is fixed by the number of options, so switching never moves a
+// neighbour. Only the thumb's `transform` animates; `--i` (the selected index) is
+// set inline, so the server HTML is already right and nothing slides on first paint.
+.root {
+  --inset: 3px; // breathing room between the track and the thumb
+
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--count, 2), minmax(7.25rem, 1fr));
+  max-width: 100%;
+  height: var(--tap);
+  padding: var(--inset);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  transition:
+    border-color 0.25s var(--ease),
+    background-color 0.25s var(--ease);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--solar);
+      background: color-mix(in srgb, var(--solar) 8%, var(--glass));
+    }
+  }
+}
+
+// One option's width is `(100% - 2 × inset) / count`, the same as a grid column, so
+// translating by 100% of its own width (× the index) lands it under the label.
+.thumb {
+  position: absolute;
+  top: var(--inset);
+  bottom: var(--inset);
+  left: var(--inset);
+  width: calc((100% - 2 * var(--inset)) / var(--count, 2));
+  border-radius: var(--radius-pill);
+  background: var(--solar);
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform 0.5s var(--ease-out-expo);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.option {
+  position: relative; // above the thumb
+  display: grid;
+  min-width: 0;
+}
+
+// The real radio covers the whole option (a big, easy target) and is invisible;
+// the ring is drawn on the label text next to it.
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible + .text {
+    @include focus-ring;
+    outline-offset: 1px;
+  }
+
+  &:checked + .text {
+    color: var(--on-solar);
+  }
+
+  @media (hover: hover) {
+    &:not(:checked):hover + .text {
+      color: var(--solar);
+    }
+  }
+}
+
+.text {
+  display: grid;
+  place-items: center;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-family: var(--ff-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color 0.3s var(--ease);
+}
+
+// Reduced motion: the thumb lands at once (no travel); only the colours fade.
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+}

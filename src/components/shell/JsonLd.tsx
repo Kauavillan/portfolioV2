@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { getFeaturedProjects, SKILL_GROUPS } from "@data/index";
+import { getFeaturedProjects, getProjectApps, SKILL_GROUPS } from "@data/index";
 import commonUrls from "@utils/commonUrls";
 import { jsonLdString } from "@lib/json-ld";
 import { localeUrl, resolveSiteUrl, type SiteLocale } from "@lib/site";
@@ -44,21 +44,20 @@ export default async function JsonLd({ locale }: { locale: SiteLocale }) {
     "@type": "ItemList",
     name: work("title", { count: projects.length }),
     inLanguage: locale,
-    itemListElement: projects.map((project, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "CreativeWork",
-        name: project.name,
-        description: work(`projects.${project.id}.lead`),
-        url:
-          project.links.website ??
-          project.links.appStore ??
-          project.links.github ??
-          pageUrl,
-        author: { "@id": personId },
-      },
-    })),
+    // One entry per app: a project that groups two (Magipass + Saideira) lists both.
+    itemListElement: projects
+      .flatMap((project) => getProjectApps(project))
+      .map((app, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "CreativeWork",
+          name: app.name,
+          description: work(`projects.${app.id}.lead`),
+          url: app.links.website ?? app.links.appStore ?? app.links.github ?? pageUrl,
+          author: { "@id": personId },
+        },
+      })),
   };
 
   return (

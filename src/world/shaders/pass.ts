@@ -1,4 +1,4 @@
-// Face of the Magipass card: a holographic foil with a glare sweep, an app-icon
+// Face of a Magipass/Saideira card: a holographic foil with a glare sweep, an app-icon
 // tile (the project image when it has loaded, a four-point sparkle until then),
 // name/detail bars, an NFC mark and a barcode. Everything is drawn from signed
 // distance functions: no extra assets.
@@ -19,6 +19,7 @@ void main() {
 export const PASS_FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform float uActive;
+uniform float uDim; // 0 = full brightness, 1 = the card is not the selected app
 uniform float uHasMap;
 uniform sampler2D uMap;
 uniform vec3 uColorA;
@@ -92,7 +93,7 @@ void main() {
   float border = smoothstep(0.05, 0.0, abs(rbox(q, vec2(3.95, 6.55), 0.9)) - 0.02);
   col += mix(uColorA, vec3(1.0), 0.4) * border * 0.5;
 
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col * (1.0 - 0.55 * uDim), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

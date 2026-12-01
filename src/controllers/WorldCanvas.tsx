@@ -51,6 +51,23 @@ function hasWebGL(): boolean {
 }
 
 /**
+ * Keeps the 3D object of a project that groups several apps on the app the page shows:
+ * applies what the visitor already chose (before the world was up, or before a rebuild
+ * for a motion-preference change), then follows every later switch. Returns the unbind.
+ */
+function bindVariantBridge(setVariant: WorldHandle["setVariant"]): () => void {
+  const apply = (next: Readonly<Record<string, string>>, prev: Readonly<Record<string, string>> = {}) => {
+    for (const [projectId, appId] of Object.entries(next)) {
+      if (prev[projectId] !== appId) setVariant(projectId, appId);
+    }
+  };
+  apply(useUiStore.getState().variants);
+  return useUiStore.subscribe((state, prev) => {
+    if (state.variants !== prev.variants) apply(state.variants, prev.variants);
+  });
+}
+
+/**
  * Mounts the 3D world behind the page: after idle, only if WebGL exists, and
  * through a dynamic `import("@world")` so `three` never reaches the initial
  * bundle. Anything that goes wrong ends in `html.no-webgl` (CSS background
@@ -84,6 +101,7 @@ export default function WorldCanvas() {
       let disposed = false;
       let handle: WorldHandle | null = null;
       let unbindSkills: (() => void) | null = null;
+      let unbindVariants: (() => void) | null = null;
       const abort = new AbortController();
       setWorldStatus("loading");
 
@@ -100,6 +118,7 @@ export default function WorldCanvas() {
             signal: abort.signal,
             // A click/tap on a project object opens its case file — unless something
             // modal is already in the way. Focus returns to that article's own button.
+            // `id` names the app that was hit (a card of a project that groups several).
             onPick: (id) => {
               const ui = useUiStore.getState();
               if (ui.caseOpen || ui.navOpen || ui.introActive) return;
@@ -121,6 +140,7 @@ export default function WorldCanvas() {
           setWorldHandle(created); // before "ready": the intro reads it on that status
           sound.setEmitters(created.emitters);
           unbindSkills = bindSkillBridge(created.lightSkill);
+          unbindVariants = bindVariantBridge(created.setVariant);
           html.classList.remove(STATE.noWebgl);
           setWorldStatus("ready");
         } catch (error) {
@@ -137,6 +157,7 @@ export default function WorldCanvas() {
         abort.abort();
         cancelIdle();
         unbindSkills?.();
+        unbindVariants?.();
         handle?.dispose();
         handleRef.current = null;
         setWorldHandle(null);

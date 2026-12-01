@@ -38,6 +38,8 @@ const QUALITY = { avif: [64, 56, 46, 36], webp: [86, 78, 70, 60] };
  */
 const SOURCES = [
   { id: "magipass", src: "assets-src/projects/magipass.png", dir: "public/img/projects", urlDir: "/img/projects", texture: true },
+  // Saideira is a variant of the Magipass project (`projects.ts`): same pipeline, keyed by its own id.
+  { id: "saideira", src: "assets-src/projects/saideira.png", dir: "public/img/projects", urlDir: "/img/projects", texture: true },
   { id: "qrypt", src: "assets-src/projects/qrypt.png", dir: "public/img/projects", urlDir: "/img/projects" },
   { id: "entropyle", src: "assets-src/projects/entropyle.png", dir: "public/img/projects", urlDir: "/img/projects" },
   { id: "deepquiz", src: "assets-src/projects/deep-quiz.png", dir: "public/img/projects", urlDir: "/img/projects" },

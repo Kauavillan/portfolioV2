@@ -59,11 +59,48 @@ interface ProjectBase {
   image?: ProjectImage;
 }
 
+/**
+ * A second app presented INSIDE a featured project, for two products that are
+ * too alike to spend two featured slots on. It shares the project's article,
+ * case file and 3D object, and a switch picks which app is shown. The project
+ * itself is always the first option; variants follow in switch order.
+ *
+ * Its texts live in i18n under its own `id` (`Work.projects.<id>`, `Case.<id>`),
+ * exactly like a project's. `type` is inherited from the project.
+ */
+export interface ProjectVariant {
+  /** Kebab-case slug, unique across ALL project and variant ids. Also its `#case-<id>` deep link. */
+  id: string;
+  name: string;
+  /** Technology chips, not translated. 1 to 6. */
+  stack: readonly string[];
+  /** May be empty: an app that is not published yet has nowhere to link to. */
+  links: ProjectLinks;
+  image?: ProjectImage;
+  /** Tints the sky and the 3D object while this app is selected. */
+  mood: readonly [string, string];
+}
+
 /** Gets an article in Work, a case file and a 3D artifact. */
 export interface FeaturedProject extends ProjectBase {
   featured: true;
   artifact: ArtifactKind;
   /** Two hex colors that tint the sky while the project is in focus. */
+  mood: readonly [string, string];
+  /** Further apps shown under the same article and case file, behind a switch. */
+  variants?: readonly ProjectVariant[];
+}
+
+/**
+ * One option of a project's switch: the project itself (`id` = the project id)
+ * or one of its variants. The uniform shape the UI and the world read.
+ */
+export interface ProjectApp {
+  id: string;
+  name: string;
+  stack: readonly string[];
+  links: ProjectLinks;
+  image?: ProjectImage;
   mood: readonly [string, string];
 }
 
@@ -91,12 +128,21 @@ export interface Milestone {
   date: string;
 }
 
+/** A variant as the 3D world sees it (see `ProjectVariant`). */
+export interface WorldVariant {
+  id: string;
+  mood: readonly [string, string];
+  image?: string;
+}
+
 /** What the 3D world receives: structure only, never translatable text. */
 export interface WorldProject {
   id: string;
   artifact: ArtifactKind;
   mood: readonly [string, string];
   image?: string;
+  /** Only present on projects that group more than one app. */
+  variants?: WorldVariant[];
 }
 
 export interface WorldData {

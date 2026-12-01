@@ -48,7 +48,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 14px 0 clamp(20px, 4vw, 32px);
+  padding: 14px 14px 8px clamp(20px, 4vw, 32px);
 }
 
 .close {
@@ -68,12 +68,24 @@
   }
 }
 
+// The app switch of a project that groups several: outside the scrolling area like
+// the header, so it stays reachable however far down the case file is read.
+.switch {
+  padding: 12px clamp(20px, 4vw, 32px) 8px;
+}
+
 .scroll {
   flex: 1 1 auto;
   min-height: 0;
   padding: 8px clamp(20px, 4vw, 32px) clamp(24px, 4vw, 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
+
+  // It is keyboard-focusable so it can be scrolled without a pointer. The ring is
+  // drawn inside: the dialog clips everything outside its own edge.
+  &:focus-visible {
+    outline-offset: -3px;
+  }
 }
 
 // Logos and screenshots share one frame: contained, never cropped, and the

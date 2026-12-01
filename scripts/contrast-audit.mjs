@@ -13,7 +13,10 @@
 //      text (≥ 24 px, or ≥ 18.66 px bold).
 //
 //   npm run build && npx next start -p 3100 &
-//   node scripts/contrast-audit.mjs [--url http://localhost:3100] [--path /pt] [--width 390] [--hover-rail]
+//   node scripts/contrast-audit.mjs [--url http://localhost:3100] [--path /pt] [--width 390] [--hover-rail] [--app saideira]
+//
+// `--app <id>` picks that app on the switch of a project that groups several (Magipass + Saideira)
+// before auditing, so the sky mood and the text of that app are judged too.
 //
 // The desktop nav rail rests invisible (opacity 0) and is skipped like any mid-reveal text;
 // `--hover-rail` keeps the pointer over it so its labels are judged too. Its labels have no pane,
@@ -33,6 +36,7 @@ const BASE = opt("url", "http://localhost:3100");
 const PATH = opt("path", "/");
 const WIDTH = Number(opt("width", 1440));
 const HOVER_RAIL = args.includes("--hover-rail");
+const APP = opt("app", "");
 const HEIGHT = WIDTH < 900 ? 844 : 900;
 const GL =
   process.env.PW_GL === "swiftshader"
@@ -70,6 +74,11 @@ const page = await context.newPage();
 await page.goto(BASE + PATH + "#about", { waitUntil: "load" }); // a hash: no intro
 await page.waitForFunction(() => !!document.querySelector("[data-world].is-ready canvas") || document.documentElement.classList.contains("no-webgl"), undefined, { timeout: 60_000 });
 await page.waitForTimeout(2000);
+if (APP) {
+  // The article's switch comes first in the document (the case files' copies follow it).
+  await page.locator(`input[type="radio"][value="${APP}"]`).first().check({ force: true });
+  await page.waitForTimeout(800);
+}
 if (HOVER_RAIL) {
   await page.hover("nav [data-nav]"); // the pointer stays there while the stations scroll past
   await page.waitForTimeout(2500); // the labels' reveal (1.1s + stagger)

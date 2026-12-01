@@ -83,6 +83,10 @@ interface Entry {
   holder: Group;
   /** Hover amount, 0..1. */
   h: number;
+  /** The project's apps in switch order: its own id first, then its variants'. */
+  appIds: readonly string[];
+  /** The sky mood of each app, in the same order. */
+  moods: readonly (readonly [string, string])[];
 }
 
 /**
@@ -102,10 +106,12 @@ export function createWorkRegion(options: WorkOptions): WorkRegion {
   projects.forEach((project, i) => {
     const def = ARTIFACTS[project.artifact];
     const [a, b] = project.mood;
+    const variants = project.variants ?? [];
     const artifact = def.create({
       colors: { a: new Color(a), b: new Color(b) },
       reduced,
       seed: WORLD_SEED + i * 101,
+      variants: variants.map((v) => ({ a: new Color(v.mood[0]), b: new Color(v.mood[1]) })),
     });
     const holder = new Group();
     holder.position.copy(centers[i]);
@@ -119,7 +125,15 @@ export function createWorkRegion(options: WorkOptions): WorkRegion {
     unfog(holder);
     group.add(holder);
     const stationKey = projectStation(project.id);
-    entries.push({ id: project.id, stationKey, artifact, holder, h: 0 });
+    entries.push({
+      id: project.id,
+      stationKey,
+      artifact,
+      holder,
+      h: 0,
+      appIds: [project.id, ...variants.map((v) => v.id)],
+      moods: [project.mood, ...variants.map((v) => v.mood)],
+    });
 
     stations[stationKey] = {
       position: centers[i].clone().add(CAMERA_OFFSET),
@@ -129,19 +143,24 @@ export function createWorkRegion(options: WorkOptions): WorkRegion {
       mood: project.mood,
     };
 
-    // The image arrives after the world is already up: it never blocks the boot.
-    if (def.wantsTexture && project.image) {
-      void loadProjectTexture(project.image, Math.min(4, options.maxAnisotropy), options.signal).then(
-        (texture: Texture | null) => {
-          if (!texture) return;
-          if (disposed) {
-            texture.dispose();
-            return;
-          }
-          artifact.setTexture?.(texture);
-          options.invalidate();
-        },
-      );
+    // The images arrive after the world is already up: they never block the boot.
+    // Slot 0 is the project's own image, 1.. its variants' (each app has its own icon).
+    if (def.wantsTexture) {
+      const images = [project.image, ...variants.map((v) => v.image)];
+      images.forEach((image, slot) => {
+        if (!image) return;
+        void loadProjectTexture(image, Math.min(4, options.maxAnisotropy), options.signal).then(
+          (texture: Texture | null) => {
+            if (!texture) return;
+            if (disposed) {
+              texture.dispose();
+              return;
+            }
+            artifact.setTexture?.(texture, slot);
+            options.invalidate();
+          },
+        );
+      });
     }
   });
 
@@ -188,6 +207,21 @@ export function createWorkRegion(options: WorkOptions): WorkRegion {
 
     setHover(id) {
       hoverId = id;
+    },
+
+    setVariant(projectId, variantId) {
+      const entry = entries.find((e) => e.id === projectId);
+      const index = entry?.appIds.indexOf(variantId) ?? -1;
+      if (!entry || index < 0) return;
+      entry.artifact.setVariant?.(index);
+      // The engine reads the active station's mood every frame and eases towards it, so
+      // handing the station the selected app's mood is all it takes to tint the sky.
+      stations[entry.stationKey].mood = entry.moods[index];
+      options.invalidate();
+    },
+
+    appId(projectId, index) {
+      return entries.find((e) => e.id === projectId)?.appIds[index] ?? null;
     },
 
     update(t, _active, dt, stationKey) {

@@ -1,0 +1,22 @@
+@use "./mixins" as *;
+
+// The switch sits between the "01 / 05 · Professional" label and the app's name.
+.switch {
+  margin: 1.1rem 0 1.1rem;
+}
+
+// A panel that has just been switched to eases in (opacity and a short rise). Only
+// ever applied after a change, so the first paint is left to the reveal-on-scroll.
+// `[hidden]` panels are `display: none`, so showing one restarts the animation.
+.swap:not([hidden]) {
+  @include motion-ok {
+    animation: app-in 0.45s var(--ease);
+  }
+}
+
+@keyframes app-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

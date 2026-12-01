@@ -2,28 +2,33 @@
 
 import { useEffect, useRef, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
-import { ATTR, CASE_HASH_PREFIX, attr, caseTitleId } from "@lib/contract";
-import type { FeaturedProject } from "@data/index";
-import { visible, isVisible } from "@/utils/content";
+import { ATTR, CASE_HASH_PREFIX, attr, caseTitleId, sel } from "@lib/contract";
+import { getProjectApps, type FeaturedProject } from "@data/index";
 import { IconsProvider } from "@/providers";
-import Button from "@components/items/Button";
-import Picture from "@components/items/Picture";
+import VariantSwitch from "@components/items/VariantSwitch";
 import { useUiStore } from "@stores/useUiStore";
 import styles from "@styles/Case.module.scss";
+import CaseApp from "./CaseApp";
 
 interface CaseDialogProps {
   project: FeaturedProject;
   isOpen: boolean;
 }
 
-/** Native modal: Esc, focus trap, `aria-modal` and the backdrop come for free. */
+/**
+ * Native modal: Esc, focus trap, `aria-modal` and the backdrop come for free.
+ * A project that groups several apps (Magipass + Saideira) gets a switch in the
+ * header; every app's case file is in the markup and only the selected one shows.
+ */
 export default function CaseDialog({ project, isOpen }: CaseDialogProps) {
   const t = useTranslations("Case");
   const tw = useTranslations("Work");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { id } = project;
-  const titleId = caseTitleId(id);
+  const apps = getProjectApps(project);
+  const selected = useUiStore((state) => state.variants[id]) ?? id;
+  const setVariant = useUiStore((state) => state.setVariant);
 
   // Store → dialog.
   useEffect(() => {
@@ -46,8 +51,14 @@ export default function CaseDialog({ project, isOpen }: CaseDialogProps) {
     if (window.location.hash.startsWith(CASE_HASH_PREFIX)) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-    const opener = useUiStore.getState().caseOpener;
-    if (opener?.isConnected && useUiStore.getState().caseOpen === null) opener.focus();
+    const { caseOpener: opener, variants, caseOpen } = useUiStore.getState();
+    // The visitor may have switched apps while the case was open, which hides the
+    // button that opened it: focus goes to the open-case button of the app now shown.
+    const target =
+      opener && !opener.closest("[hidden]")
+        ? opener
+        : document.querySelector<HTMLElement>(sel(ATTR.openCase, variants[id] ?? id));
+    if (target?.isConnected && caseOpen === null) target.focus();
   };
 
   // Clicks on the backdrop target the <dialog> itself (it has no padding).
@@ -55,20 +66,18 @@ export default function CaseDialog({ project, isOpen }: CaseDialogProps) {
     if (event.target === event.currentTarget) event.currentTarget.close();
   };
 
-  const list = (key: "features" | "challenges" | "outcomes") =>
-    visible(t.raw(`${id}.${key}`) as string[]);
-  const problem = t(`${id}.problem`);
-  const role = t(`${id}.role`);
-  const features = list("features");
-  const challenges = list("challenges");
-  const outcomes = list("outcomes");
-  const { links } = project;
+  const handleSelect = (appId: string) => {
+    setVariant(id, appId);
+    // The shareable link follows the app being read, and the new one starts at its top.
+    if (isOpen) history.replaceState(null, "", `${CASE_HASH_PREFIX}${appId}`);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  };
 
   return (
     <dialog
       ref={dialogRef}
       className={styles.dialog}
-      aria-labelledby={titleId}
+      aria-labelledby={caseTitleId(selected)}
       onClose={handleClose}
       onClick={handleBackdrop}
       {...attr(ATTR.case, id)}
@@ -87,93 +96,32 @@ export default function CaseDialog({ project, isOpen }: CaseDialogProps) {
           </button>
         </header>
 
-        <div ref={scrollRef} className={styles.scroll} {...attr(ATTR.lenisPrevent)}>
-          {project.image ? (
-            <figure className={styles.media}>
-              <Picture
-                image={project.image}
-                alt={t(`${id}.imageAlt`)}
-                sizes="(max-width: 900px) 100vw, 880px"
-              />
-            </figure>
-          ) : null}
-
-          <h2 id={titleId} className="h-project">
-            {project.name}
-          </h2>
-          <p className={`lead ${styles.lead}`}>{tw(`projects.${id}.lead`)}</p>
-
-          <div className={styles.grid}>
-            {isVisible(problem) ? (
-              <section className={styles.block}>
-                <h3>{t("ui.problem")}</h3>
-                <p>{problem}</p>
-              </section>
-            ) : null}
-            {isVisible(role) ? (
-              <section className={styles.block}>
-                <h3>{t("ui.role")}</h3>
-                <p>{role}</p>
-              </section>
-            ) : null}
-            {features.length > 0 ? (
-              <section className={styles.block}>
-                <h3>{t("ui.features")}</h3>
-                <ul>
-                  {features.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-            {challenges.length > 0 ? (
-              <section className={styles.block}>
-                <h3>{t("ui.challenges")}</h3>
-                <ul>
-                  {challenges.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
+        {apps.length > 1 ? (
+          <div className={styles.switch}>
+            <VariantSwitch
+              label={tw("variants.label")}
+              options={apps.map(({ id: appId, name }) => ({ id: appId, name }))}
+              value={selected}
+              onChange={handleSelect}
+            />
           </div>
+        ) : null}
 
-          {outcomes.length > 0 ? (
-            <section className={`${styles.block} ${styles.wide}`}>
-              <h3>{t("ui.outcomes")}</h3>
-              <ul>
-                {outcomes.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          <section className={`${styles.block} ${styles.wide}`}>
-            <h3>{t("ui.stack")}</h3>
-            <ul className={styles.stack}>
-              {project.stack.map((tech) => (
-                <li key={tech} className="chip">
-                  {tech}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <div className={styles.actions}>
-            {links.website ? (
-              <Button variant="solar" link={links.website} text={tw("website")} icon="redirect" />
-            ) : null}
-            {links.github ? (
-              <Button link={links.github} text={tw("source")} icon="github" />
-            ) : null}
-            {links.appStore ? (
-              <Button link={links.appStore} text={tw("appStore")} icon="appStore" />
-            ) : null}
-            {links.playStore ? (
-              <Button link={links.playStore} text={tw("playStore")} icon="googlePlay" />
-            ) : null}
-          </div>
+        {/* Focusable on purpose: a case file with no link in it (Saideira has none yet) would
+            otherwise have nothing a keyboard user can focus to scroll it (axe: scrollable-region-focusable). */}
+        <div
+          ref={scrollRef}
+          className={styles.scroll}
+          role="region"
+          aria-labelledby={caseTitleId(selected)}
+          tabIndex={0}
+          {...attr(ATTR.lenisPrevent)}
+        >
+          {apps.map((app) => (
+            <div key={app.id} hidden={app.id !== selected}>
+              <CaseApp app={app} />
+            </div>
+          ))}
         </div>
       </div>
     </dialog>

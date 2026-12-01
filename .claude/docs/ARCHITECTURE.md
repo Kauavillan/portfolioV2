@@ -388,3 +388,24 @@ Initial route JS after this change: **219.6 KB gzip**. Verified in a production 
 | Home station | `(0, 6, 60)`, offset −6 | `(0, 4, 44)`, offset −9 | the star fills about a quarter of the frame height, like the reference |
 
 **Measured at the end of M5:** see [`PERFORMANCE.md`](PERFORMANCE.md). Initial route JS **219.8 KB gzip** (§9 budget 230).
+
+### After M5: Magipass + Saideira in one featured slot (post-release feature)
+
+Two products too alike to spend two of the five featured slots on (Saideira grew out of Magipass's structure) share **one** article, **one** case file and **one** 3D object, behind a switch. The slot count (decision D2) is unchanged.
+
+| | Before | Now | Why |
+|---|---|---|---|
+| Data | a featured project is one app | `FeaturedProject.variants?: ProjectVariant[]` (`src/data/types.ts`). The project itself is always the first option; `getProjectApps(project)` returns the options in a uniform `ProjectApp` shape and `findCaseTarget(id)` resolves a `#case-<id>` to its project and app | additive: projects without `variants` behave exactly as before |
+| Copy | `Work.projects.<id>`, `Case.<id>` | the same keys, keyed by the **variant's own id** (`Work.projects.saideira`, `Case.saideira`); new `Work.variants.label` | a variant's text is validated like a project's (`check-i18n` also checks id uniqueness, stack, mood; `links` may be empty) |
+| Images | one per project id | one per variant id too (`assets-src/projects/saideira.png`, listed in `optimize-images.mjs`); the case file shows the selected app's logo and the 3D card its texture | the pipeline is keyed by id, so a variant is just another entry |
+| State | none | `useUiStore.variants` (project id → app id, absent = the project itself) feeds the article switch, the case-file switch and the 3D object, so the three always agree. `WorldCanvas` applies it when the world comes up (and after a reduced-motion rebuild) and follows every change | one source of truth; no event wiring between components |
+| Article | `Work` rendered the whole block | `WorkApp` (server) renders one app's block; `items/AppPanels` (client) renders the switch plus **every** app's panel (all in the HTML, indexable and readable without scripts) and shows the selected one. A project with one app renders `WorkApp` straight, byte-identical to before | text stays real HTML |
+| Case file | one body in the `<dialog>` | `CaseApp` is one app's body; the dialog renders all of them and shows the selected one, with the switch in the header (outside the scroll area). The dialog is named by the shown app, the hash follows it (`#case-saideira`), and on close focus goes to the open-case button of the app now shown | the opener can be hidden after switching |
+| Switch | none | `items/VariantSwitch`: native radios in a `radiogroup` (arrow keys, SR "2 of 2"), a thumb that slides with `transform` only (the same family as the language switch, in the primary accent); fixed size, 48 px tall | accessible by construction |
+| 3D object | one card | `phone-pass` builds one card per app, stacked (first on top, `STACK_SCALE` 0.62), and a **selection frame**: a glowing outline on the selected card that a damped spring (`util/spring.ts`, about 6 % overshoot) carries to the other card, stretching along its travel. The selected card steps forward, brightens (`uDim` in the pass shader) and is the one lit; the ripples and the station's **sky mood** take the selected app's colors (the work region hands the engine the variant's mood and the engine already eases towards the active station's mood). Pure layout in `artifacts/stack-layout.ts` | the same object adapts to what is selected; no new draw-call class (+1 frame, +2 per extra card) |
+| Picking | `onPick(projectId)` | the picker also reads `userData.variantIndex` and the engine reports the **app id** (`onPick(appId)`), so clicking the lower card opens Saideira's case file; the frame has `raycast` disabled | hit areas stay per card |
+| Reduced motion / no WebGL | | reduced motion: the frame lands at once (no frame loop; `invalidate()` asks for the redraw). No WebGL: the switch and both case files are DOM only and work unchanged | rules 4 and 5 |
+
+Adding another grouped app is data only: a `variants` entry, its i18n keys and (optionally) an image in `assets-src/`. Pass its colors through `ArtifactOptions.variants` and implement `setVariant` in the artifact if a different kind than `phone-pass` should show more than one app (the other four ignore it).
+
+Initial route JS after this change: **220.6 KB gzip** (§9 budget 230); the lazy world chunks are 166.2 KB (budget 180).

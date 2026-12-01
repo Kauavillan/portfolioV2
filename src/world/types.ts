@@ -59,6 +59,14 @@ export interface WorkRegion extends Region {
   pickables: Object3D[];
   /** The project under the pointer (or `null`): the object scales up. */
   setHover(id: string | null): void;
+  /**
+   * Selects an app of a project that groups more than one (`variantId` is a variant's
+   * id, or the project's own id for the first): its object highlights that app and the
+   * station's sky takes its mood. Unknown ids are ignored.
+   */
+  setVariant(projectId: string, variantId: string): void;
+  /** The id of the app at `index` of a project (0 = the project itself), or `null` if there is none. */
+  appId(projectId: string, index: number): string | null;
   /** One sound source per project (T28). */
   projectEmitters: { id: string; position: Vector3 }[];
 }
@@ -75,7 +83,8 @@ export interface WorldOptions extends WorldData {
   reduced: boolean;
   /** Aborting stops the boot between stages (React StrictMode / unmount during the await). */
   signal?: AbortSignal;
-  onPick: (projectId: string) => void;
+  /** An object was clicked/tapped: the id of the app it shows (a project's own id, or a variant's). */
+  onPick: (appId: string) => void;
   onHover: (projectId: string) => void;
   /** Called every frame with the camera (audio listener, T28). */
   onFrame: (camera: PerspectiveCamera) => void;
@@ -96,6 +105,8 @@ export interface WorldHandle {
   projectEmitters: { id: string; position: Vector3 }[];
   /** Lights a skill star (`group:skill` or `group`) — T22. */
   lightSkill: (key: string, on: boolean) => void;
+  /** Selects an app of a project that groups several (see `WorkRegion.setVariant`). */
+  setVariant: (projectId: string, variantId: string) => void;
   /** Re-reads the DOM stations after a layout refresh. */
   refresh: () => void;
   dispose: () => void;

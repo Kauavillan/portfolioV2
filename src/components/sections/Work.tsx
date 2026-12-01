@@ -5,10 +5,12 @@ import {
   projectArticleId,
   projectStation,
 } from "@lib/contract";
-import { getArchiveProjects, getFeaturedProjects } from "@data/index";
+import { getArchiveProjects, getFeaturedProjects, getProjectApps } from "@data/index";
+import AppPanels from "@components/items/AppPanels";
 import Button from "@components/items/Button";
 import Region from "./Region";
 import SectionHeader from "./SectionHeader";
+import WorkApp from "./WorkApp";
 import styles from "@styles/Work.module.scss";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -36,60 +38,35 @@ export default function Work() {
 
       {featured.map((project, i) => {
         const articleId = projectArticleId(project.id);
-        const { links } = project;
+        const apps = getProjectApps(project);
+        // The first app is the project itself, so its title keeps the project's id;
+        // a variant's is named after it. The article is labelled by all of them.
+        const titleIdOf = (appId: string) =>
+          appId === project.id ? `${articleId}-title` : `${articleId}-${appId}-title`;
         return (
           <article
             key={project.id}
             id={articleId}
             className={`region ${styles.station}`}
-            aria-labelledby={`${articleId}-title`}
+            aria-labelledby={apps.map((app) => titleIdOf(app.id)).join(" ")}
             {...attr(ATTR.station, projectStation(project.id))}
           >
             <div className="region-inner" {...attr(ATTR.revealScope)}>
               <p className="label" {...attr(ATTR.reveal)}>
                 {pad(i + 1)} / {pad(featured.length)} · {t(`types.${project.type}`)}
               </p>
-              <h3
-                id={`${articleId}-title`}
-                className="h-project"
-                {...attr(ATTR.reveal)}
-              >
-                {project.name}
-              </h3>
-              <p className={styles.kind} {...attr(ATTR.reveal)}>
-                {t(`projects.${project.id}.kind`)}
-              </p>
-              <p className="lead" {...attr(ATTR.reveal)}>
-                {t(`projects.${project.id}.lead`)}
-              </p>
-
-              <ul className={styles.stack} aria-label={t("stack")} {...attr(ATTR.reveal)}>
-                {project.stack.map((tech) => (
-                  <li key={tech} className="chip">
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-
-              <div className={styles.actions} {...attr(ATTR.reveal)}>
-                <Button
-                  variant="solar"
-                  text={t("openCase")}
-                  {...attr(ATTR.openCase, project.id)}
+              {apps.length > 1 ? (
+                <AppPanels
+                  projectId={project.id}
+                  label={t("variants.label")}
+                  apps={apps.map(({ id, name }) => ({ id, name }))}
+                  panels={Object.fromEntries(
+                    apps.map((app) => [app.id, <WorkApp key={app.id} app={app} titleId={titleIdOf(app.id)} />]),
+                  )}
                 />
-                {links.website ? (
-                  <Button quiet link={links.website} text={t("website")} icon="redirect" />
-                ) : null}
-                {links.github ? (
-                  <Button quiet link={links.github} text={t("source")} icon="github" />
-                ) : null}
-                {links.appStore ? (
-                  <Button quiet link={links.appStore} text={t("appStore")} icon="appStore" />
-                ) : null}
-                {links.playStore ? (
-                  <Button quiet link={links.playStore} text={t("playStore")} icon="googlePlay" />
-                ) : null}
-              </div>
+              ) : (
+                <WorkApp app={apps[0]} titleId={titleIdOf(project.id)} />
+              )}
             </div>
           </article>
         );

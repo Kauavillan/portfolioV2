@@ -99,6 +99,24 @@ export async function runChecks() {
       for (const f of ["problem", "role"]) needs(`Case.${p.id}.${f}`, `case file ${p.id}`);
       for (const f of ["features", "challenges", "outcomes"]) needs(`Case.${p.id}.${f}[]`, `case file ${p.id}`);
       if (PROJECT_IMAGES[p.id]) needs(`Case.${p.id}.imageAlt`, `case file ${p.id}`);
+      for (const v of p.variants ?? []) {
+        // A variant is a second app inside this project: it has its own copy and case file,
+        // but nowhere to link to until it is published, so `links` may be empty.
+        if (!kebab.test(v.id)) fail(`variant id is not kebab-case ascii: ${v.id}`);
+        if (seen.has(v.id)) fail(`duplicate project or variant id: ${v.id}`);
+        seen.add(v.id);
+        if (!Array.isArray(v.stack) || v.stack.length === 0 || v.stack.length > 6)
+          fail(`${v.id}: stack must have 1–6 chips`);
+        if (!Array.isArray(v.mood) || v.mood.length !== 2 || !v.mood.every((c) => /^#[0-9a-f]{6}$/i.test(c)))
+          fail(`${v.id}: mood must be two #rrggbb colors`);
+        needs(`Work.projects.${v.id}.kind`, `variant ${v.id}`);
+        needs(`Work.projects.${v.id}.lead`, `variant ${v.id}`);
+        for (const f of ["problem", "role"]) needs(`Case.${v.id}.${f}`, `case file ${v.id}`);
+        for (const f of ["features", "challenges", "outcomes"]) needs(`Case.${v.id}.${f}[]`, `case file ${v.id}`);
+        if (PROJECT_IMAGES[v.id]) needs(`Case.${v.id}.imageAlt`, `case file ${v.id}`);
+      }
+    } else if (p.variants?.length) {
+      fail(`${p.id}: only featured projects can have variants`);
     }
   }
 

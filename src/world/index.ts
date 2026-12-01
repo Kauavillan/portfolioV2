@@ -364,7 +364,8 @@ export async function createWorld(o: WorldOptions): Promise<WorldHandle> {
         if (id !== null) o.onHover(id);
         if (reduced) requestRender();
       },
-      onPick: (id) => o.onPick(id),
+      // A project that groups several apps reports the one under the pointer.
+      onPick: (id, variant) => o.onPick(work.appId(id, variant) ?? id),
     });
     cleanups.push(picker.dispose);
 
@@ -468,6 +469,10 @@ export async function createWorld(o: WorldOptions): Promise<WorldHandle> {
         if (disposed) return;
         skills.light(key, on);
         if (reduced) requestRender();
+      },
+      setVariant(projectId, variantId) {
+        if (disposed) return;
+        work.setVariant(projectId, variantId); // asks for a redraw itself when motion is reduced
       },
       refresh() {
         if (disposed) return;

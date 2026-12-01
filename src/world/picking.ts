@@ -36,14 +36,31 @@ export function isPickBlocked(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(PICK_IGNORE_SELECTOR) !== null;
 }
 
+/** What a pick landed on: a project and, for a project that shows several apps, which one. */
+export interface PickTarget {
+  id: string;
+  /** `userData.variantIndex` of the object hit: 0 = the project itself, 1.. = its variants. */
+  variant: number;
+}
+
+/** The project (and app) of the first object hit (recursive), or `null`. */
+export function pickTarget(
+  raycaster: Raycaster,
+  pickables: readonly Object3D[],
+): PickTarget | null {
+  const hit = raycaster.intersectObjects(pickables as Object3D[], true)[0];
+  const id = hit?.object.userData.projectId;
+  if (typeof id !== "string") return null;
+  const variant = hit.object.userData.variantIndex;
+  return { id, variant: typeof variant === "number" ? variant : 0 };
+}
+
 /** `userData.projectId` of the first object hit (recursive), or `null`. */
 export function pickProjectId(
   raycaster: Raycaster,
   pickables: readonly Object3D[],
 ): string | null {
-  const hit = raycaster.intersectObjects(pickables as Object3D[], true)[0];
-  const id = hit?.object.userData.projectId;
-  return typeof id === "string" ? id : null;
+  return pickTarget(raycaster, pickables)?.id ?? null;
 }
 
 export interface PickerOptions {
@@ -59,8 +76,8 @@ export interface PickerOptions {
   onDemand: boolean;
   /** The hovered project changed (`null` = left). */
   onHover: (id: string | null) => void;
-  /** An object was clicked/tapped. */
-  onPick: (id: string) => void;
+  /** An object was clicked/tapped: its project and which of the project's apps it is. */
+  onPick: (id: string, variant: number) => void;
 }
 
 export interface Picker {
@@ -85,12 +102,12 @@ export function createPicker(options: PickerOptions): Picker {
   let timer = 0;
   let disposed = false;
 
-  const pickAt = (clientX: number, clientY: number): string | null => {
+  const pickAt = (clientX: number, clientY: number): PickTarget | null => {
     const rect = container.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return null;
     ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1));
     raycaster.setFromCamera(ndc, camera);
-    return pickProjectId(raycaster, pickables);
+    return pickTarget(raycaster, pickables);
   };
 
   const setHover = (next: string | null) => {
@@ -104,7 +121,7 @@ export function createPicker(options: PickerOptions): Picker {
   const resolve = (now: number) => {
     dirty = false;
     lastPick = now;
-    setHover(!blocked && options.enabled() ? pickAt(pointer.x, pointer.y) : null);
+    setHover(!blocked && options.enabled() ? (pickAt(pointer.x, pointer.y)?.id ?? null) : null);
   };
 
   const onMove = (event: PointerEvent) => {
@@ -143,8 +160,8 @@ export function createPicker(options: PickerOptions): Picker {
     if (isPickBlocked(event.target) || !options.enabled()) return;
     // A press that travelled is a scroll or a drag, not a tap.
     if (down.valid && Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP_TOLERANCE_PX) return;
-    const id = pickAt(event.clientX, event.clientY);
-    if (id) options.onPick(id);
+    const target = pickAt(event.clientX, event.clientY);
+    if (target) options.onPick(target.id, target.variant);
   };
 
   window.addEventListener("pointerdown", onDown, { passive: true });

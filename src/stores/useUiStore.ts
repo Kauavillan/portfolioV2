@@ -16,6 +16,12 @@ interface UiState {
   caseOpen: string | null;
   /** Element that opened the case file — focus returns to it on close. */
   caseOpener: HTMLElement | null;
+  /**
+   * Which app a project that groups several shows (project id → app id). Absent = the
+   * project itself. One value feeds the article's switch, the case file's switch and
+   * the 3D object, so the three always agree.
+   */
+  variants: Readonly<Record<string, string>>;
   worldStatus: WorldStatus;
   scrollLocks: number;
 
@@ -26,6 +32,7 @@ interface UiState {
   toggleNav: () => void;
   openCase: (id: string, opener?: HTMLElement | null) => void;
   closeCase: () => void;
+  setVariant: (projectId: string, appId: string) => void;
   setWorldStatus: (status: WorldStatus) => void;
 }
 
@@ -37,6 +44,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   navOpen: false,
   caseOpen: null,
   caseOpener: null,
+  variants: {},
   worldStatus: "idle",
   scrollLocks: 0,
 
@@ -79,6 +87,13 @@ export const useUiStore = create<UiState>((set, get) => ({
       s.caseOpen === null
         ? s
         : { caseOpen: null, scrollLocks: dec(s.scrollLocks) },
+    ),
+
+  setVariant: (projectId, appId) =>
+    set((s) =>
+      s.variants[projectId] === appId
+        ? s
+        : { variants: { ...s.variants, [projectId]: appId } },
     ),
 
   setWorldStatus: (worldStatus) => set({ worldStatus }),

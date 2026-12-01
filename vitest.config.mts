@@ -13,6 +13,7 @@ export default defineConfig({
       "@audio/": r("./src/audio/"),
       "@world/": r("./src/world/"),
       "@hooks/": r("./src/hooks/"),
+      "@stores/": r("./src/stores/"),
     },
   },
   test: {

@@ -1,7 +1,15 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { AVATAR_IMAGE, PROJECT_IMAGES, getFeaturedProjects, getProject, getWorldData } from "@data/index";
+import {
+  AVATAR_IMAGE,
+  PROJECT_IMAGES,
+  findCaseTarget,
+  getFeaturedProjects,
+  getProject,
+  getProjectApps,
+  getWorldData,
+} from "@data/index";
 import { buildSrcSet, fallbackSrc } from "@lib/picture";
 import { isPlaceholder } from "@/utils/content";
 import { ARTIFACT_KINDS } from "@data/world";
@@ -15,9 +23,12 @@ describe("getWorldData", () => {
     expect(data.projects.map((p) => p.id)).toEqual(getFeaturedProjects().map((p) => p.id));
     for (const p of data.projects) {
       expect(Object.keys(p).sort()).toEqual(
-        ["artifact", "id", "mood", ...(p.image ? ["image"] : [])].sort()
+        ["artifact", "id", "mood", ...(p.image ? ["image"] : []), ...(p.variants ? ["variants"] : [])].sort()
       );
       expect(ARTIFACT_KINDS).toContain(p.artifact);
+      for (const v of p.variants ?? []) {
+        expect(Object.keys(v).sort()).toEqual(["id", "mood", ...(v.image ? ["image"] : [])].sort());
+      }
     }
     for (const g of data.skillGroups) {
       for (const s of g.skills) expect(Object.keys(s).sort()).toEqual(["evidence", "name"]);
@@ -31,10 +42,62 @@ describe("getWorldData", () => {
 
   it("only gives the world textures within the engine's 1024 px limit", () => {
     for (const p of data.projects) {
-      if (!p.image) continue;
-      expect(p.image).toMatch(/\.webp$/);
-      expect(existsSync(path.join(publicDir, p.image))).toBe(true);
+      for (const image of [p.image, ...(p.variants ?? []).map((v) => v.image)]) {
+        if (!image) continue;
+        expect(image).toMatch(/\.webp$/);
+        expect(existsSync(path.join(publicDir, image))).toBe(true);
+      }
     }
+  });
+});
+
+describe("projects that group several apps", () => {
+  const magipass = getFeaturedProjects().find((p) => p.id === "magipass")!;
+
+  it("list the project itself first and its variants after, in switch order", () => {
+    expect(getProjectApps(magipass).map((a) => a.id)).toEqual(["magipass", "saideira"]);
+  });
+
+  it("give a project without variants exactly one app: itself", () => {
+    const qrypt = getFeaturedProjects().find((p) => p.id === "qrypt")!;
+    expect(getProjectApps(qrypt).map((a) => a.id)).toEqual(["qrypt"]);
+  });
+
+  it("attach each app's own image, and hand the world each app's own texture", () => {
+    const [own, variant] = getProjectApps(magipass);
+    expect(own.image).toEqual(PROJECT_IMAGES.magipass);
+    expect(variant.image).toEqual(PROJECT_IMAGES.saideira);
+    const world = getWorldData().projects.find((p) => p.id === "magipass")!;
+    expect(world.image).toBe(PROJECT_IMAGES.magipass.texture);
+    expect(world.variants?.[0].image).toBe(PROJECT_IMAGES.saideira.texture);
+    expect(getProject("magipass")).toMatchObject({ variants: [{ image: PROJECT_IMAGES.saideira }] });
+  });
+
+  it("give each app its own links: Saideira's, not Magipass's", () => {
+    const [own, variant] = getProjectApps(magipass);
+    expect(variant.links).toEqual({
+      website: "https://saideiraclube.com.br/",
+      playStore: "https://play.google.com/store/apps/details?id=com.prion.saideira",
+    });
+    expect(variant.links.appStore).toBeUndefined(); // not published on iOS yet
+    expect(own.links.appStore).toBeDefined();
+  });
+
+  it("never reuse an id: the ids of all projects and variants are unique", () => {
+    const ids = getFeaturedProjects().flatMap((p) => getProjectApps(p).map((a) => a.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("resolve a case-file id to its project and app, for the project's own id and a variant's", () => {
+    expect(findCaseTarget("magipass")).toEqual({ projectId: "magipass", appId: "magipass" });
+    expect(findCaseTarget("saideira")).toEqual({ projectId: "magipass", appId: "saideira" });
+    expect(findCaseTarget("qrypt")).toEqual({ projectId: "qrypt", appId: "qrypt" });
+  });
+
+  it("ignore ids that name no case file (archive projects have none)", () => {
+    expect(findCaseTarget("nope")).toBeUndefined();
+    expect(findCaseTarget("neonnest")).toBeUndefined();
+    expect(findCaseTarget("")).toBeUndefined();
   });
 });
 
