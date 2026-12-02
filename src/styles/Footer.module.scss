@@ -7,7 +7,10 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 6px 24px;
-  padding: 1.6rem var(--gutter) calc(var(--hud-bottom) + 24px);
+  // The fixed sound control (bottom-right, `Sound.module.scss`) sits over the end of the
+  // page: its bar is `--hud-bottom` off the viewport bottom and `--tap-quiet` tall, so the
+  // text has to end above that (plus a gap) once the page is scrolled all the way down.
+  padding: 1.6rem var(--gutter) calc(var(--hud-bottom) + var(--tap-quiet) + 16px);
   border-top: 1px solid var(--line);
   font-size: 0.82rem;
   color: var(--muted);
