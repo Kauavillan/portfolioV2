@@ -8,13 +8,26 @@ import type { Project } from "./types";
 
 export const PROJECTS: readonly Project[] = [
   {
+    id: "inin",
+    name: "InIn",
+    featured: true,
+    // TODO(content): confirm InIn is a professional project (assumed: it is a product for city managers)
+    type: "professional",
+    artifact: "ecosystem-map",
+    // The logo's orange and the deep blue of its hub.
+    mood: ["#f28c0f", "#1b6fd8"],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "PostgreSQL"],
+    // TODO(content): add InIn's public link once there is one
+    links: {},
+  },
+  {
     id: "magipass",
     name: "Magipass",
     featured: true,
     type: "professional",
     artifact: "phone-pass",
     mood: ["#ff7a59", "#7a5cff"],
-    stack: ["Expo", "Next.js", "TypeScript", "C#", "MariaDB"],
+    stack: ["Expo", "Next.js", "TypeScript", "C#", "MariaDB", "Stripe", "RevenueCat"],
     links: {
       website: "https://magipass.com",
       appStore: "https://apps.apple.com/us/app/magipass/id6747272462",
@@ -27,8 +40,9 @@ export const PROJECTS: readonly Project[] = [
         id: "saideira",
         name: "Saideira",
         mood: ["#ffb400", "#2f6f9f"],
-        // TODO(content): confirm Saideira's stack (copied from Magipass, whose structure it reuses)
-        stack: ["Expo", "Next.js", "TypeScript", "C#", "MariaDB"],
+        // Stripe and RevenueCat are confirmed for Saideira.
+        // TODO(content): confirm the rest of Saideira's stack (copied from Magipass, whose structure it reuses)
+        stack: ["Expo", "Next.js", "TypeScript", "C#", "MariaDB", "Stripe", "RevenueCat"],
         // TODO(content): add the App Store link once the iOS app is published
         links: {
           website: "https://saideiraclube.com.br/",
@@ -73,17 +87,15 @@ export const PROJECTS: readonly Project[] = [
       github: "https://github.com/Kauavillan/DeepQuiz",
     },
   },
+  // ── Archive ──
   {
     id: "wegia",
-    name: "Wegia",
-    featured: true,
+    name: "WeGIA",
+    featured: false,
     type: "professional",
-    artifact: "module-globe",
-    mood: ["#4ade80", "#1fa8c9"],
     stack: ["HTML5", "CSS3", "JavaScript", "PHP", "MariaDB"],
     links: { website: "https://www.wegia.org" },
   },
-  // ── Archive ──
   {
     id: "neonnest",
     name: "NeonNest",

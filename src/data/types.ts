@@ -15,7 +15,7 @@ export type ArtifactKind =
   | "qr-lattice"
   | "tile-grid"
   | "neural-graph"
-  | "module-globe";
+  | "ecosystem-map";
 
 /** `shipped` = used in a published project above · `stated` = known, no project yet. */
 export type Evidence = "shipped" | "stated";
@@ -53,7 +53,7 @@ interface ProjectBase {
   /** Display name (not translated). */
   name: string;
   type: ProjectType;
-  /** Technology chips, not translated. 6 at most. */
+  /** Technology chips, not translated. 7 at most. */
   stack: readonly string[];
   links: ProjectLinks;
   image?: ProjectImage;
@@ -72,7 +72,7 @@ export interface ProjectVariant {
   /** Kebab-case slug, unique across ALL project and variant ids. Also its `#case-<id>` deep link. */
   id: string;
   name: string;
-  /** Technology chips, not translated. 1 to 6. */
+  /** Technology chips, not translated. 1 to 7. */
   stack: readonly string[];
   /** May be empty: an app that is not published yet has nowhere to link to. */
   links: ProjectLinks;
@@ -124,7 +124,7 @@ export interface SkillGroup {
 
 export interface Milestone {
   id: string;
-  /** `YYYY-MM` — formatted per locale at render time. Texts live in i18n. */
+  /** `YYYY-MM`, or `YYYY` when the month is unknown. Formatted per locale at render time (`lib/milestone-date`). Texts live in i18n. */
   date: string;
 }
 

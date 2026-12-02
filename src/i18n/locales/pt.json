@@ -100,9 +100,13 @@
       "label": "Escolha qual app exibir"
     },
     "projects": {
+      "inin": {
+        "kind": "Plataforma de inovação",
+        "lead": "Uma plataforma para mapear, monitorar e analisar ecossistemas regionais de inovação, reunindo organizações, pessoas, projetos, eventos e conexões em um só lugar."
+      },
       "magipass": {
         "kind": "App mobile · Expo",
-        "lead": "Passes que liberam ofertas exclusivas de negócios parceiros: um app mobile e uma API REST, construídos de ponta a ponta."
+        "lead": "Uma plataforma em que restaurantes e atrações turísticas cadastram suas ofertas, e os clientes compram um passe único que libera todos os descontos. App mobile e API REST, construídos de ponta a ponta."
       },
       "saideira": {
         "kind": "App mobile · Expo",
@@ -154,27 +158,31 @@
   },
   "Journey": {
     "title": "O caminho até aqui",
-    "lead": "Uma linha do tempo curta do que já entreguei e de onde este portfólio veio.",
+    "lead": "Os estudos e os trabalhos que moldaram a forma como eu construo, de um curso técnico até apps em produção.",
     "milestones": {
-      "portfolio-v1": {
-        "title": "Primeiro portfólio",
-        "text": "Comecei este portfólio com Next.js e SCSS."
+      "ufci-technical": {
+        "title": "Informática na UFCI/RJ",
+        "text": "Comecei o ensino médio integrado ao técnico em Informática na UFCI/RJ (Universidade Federal de Ciência e Inovação), em Nova Friburgo, onde construí minha base em programação."
       },
-      "portfolio-v2": {
-        "title": "Segunda versão",
-        "text": "Adicionei a vitrine de projetos, um carrossel de habilidades, um formulário de contato e traduções pt/en."
+      "confraria": {
+        "title": "Primeiro estágio",
+        "text": "Entrei no ERP open-source WeGIA na Confraria dos Miados e Latidos: novas funcionalidades e correções de segurança em PHP, além de trabalho em WordPress no blog e na loja online da organização."
       },
-      "deepquiz": {
-        "title": "DeepQuiz",
-        "text": "Um app de quiz com a API Gemini do Google entra no portfólio."
+      "ufci-degree": {
+        "title": "Graduação em Sistemas de Informação",
+        "text": "Comecei o bacharelado em Sistemas de Informação na UFCI/RJ (Universidade Federal de Ciência e Inovação), em Nova Friburgo, que sigo cursando junto com o trabalho."
       },
-      "entropyle": {
-        "title": "Entropyle",
-        "text": "Um jogo de palavras em que cada rodada muda as regras entra no portfólio."
+      "lar-abrigo": {
+        "title": "Único desenvolvedor",
+        "text": "Virei o único desenvolvedor do Lar Abrigo Amor a Jesus: adaptei e mantive o ERP WeGIA conforme a rotina da instituição e atualizei o site em WordPress."
       },
-      "portfolio-v3": {
-        "title": "Este portfólio, em 3D",
-        "text": "Reconstruindo-o como um mundo explorável pelo qual você voa rolando a página."
+      "dto": {
+        "title": "Estágio em agência",
+        "text": "Na DTO Publicidade, mantive sistemas de clientes, adicionei funcionalidades e comecei uma nova plataforma em Laravel, modelando o banco de dados a partir de requisitos documentados."
+      },
+      "prion": {
+        "title": "Full stack na Prion Software",
+        "text": "Hoje conduzo todo o ciclo dos produtos da empresa: apps com Expo e React Native, sites com Next.js, APIs em ASP.NET Core, pagamentos com Stripe e RevenueCat e publicação na Google Play e na App Store."
       }
     }
   },
@@ -196,9 +204,28 @@
       "outcomes": "Resultados",
       "stack": "Stack"
     },
+    "inin": {
+      "imageAlt": "Apresentação do InIn: a rede do ecossistema, com organizações, pessoas, projetos, eventos e oportunidades ao redor de um hub central, e abaixo o mapa e o painel do ecossistema",
+      "problem": "O InIn (Inteligência em Inovação) é uma plataforma que centraliza o registro e o acompanhamento dos atores de um ecossistema regional de inovação: governos, universidades, startups, empresas, ambientes de inovação, investidores e sociedade civil. Os próprios atores cadastram suas organizações, projetos, eventos e oportunidades, e se conectam entre si por meio de relações tipificadas, como parceria, mentoria e investimento. Os cadastros passam por um fluxo de curadoria e só aparecem publicamente depois de aprovados por um administrador, o que mantém a base confiável. Cidades e organizações que antes não tinham um registro compartilhado de quem atua, de como se relacionam e do que já realizaram passam a contar com esse retrato único.",
+      "role": "Fui o desenvolvedor do projeto, atuando por conta própria desde o levantamento de requisitos com o cliente até o deploy.",
+      "features": [
+        "Mapa público do ecossistema, aberto a qualquer visitante, sem precisar criar conta",
+        "Painel executivo com indicadores",
+        "Relatórios exportáveis para financiadores e demais partes interessadas",
+        "Grafo de conexões que mostra a densidade da rede e as organizações mais conectadas",
+        "Fluxo de curadoria: nada fica público antes da aprovação de um administrador",
+        "Dados sensíveis, como o CPF, nunca são exibidos publicamente, em conformidade com a LGPD"
+      ],
+      "challenges": [
+        "Armazenar os dados de forma consistente para entidades com valores muito variáveis, como as organizações do sistema"
+      ],
+      "outcomes": [
+        "Deploy do sistema inicial para os primeiros testes no município."
+      ]
+    },
     "magipass": {
       "imageAlt": "Logo do Magipass: três brilhos brancos sobre fundo azul",
-      "problem": "As ofertas exclusivas de negócios parceiros precisavam de um único app onde clientes compram passes e resgatam ofertas, e onde negócios e administradores as gerenciam.",
+      "problem": "Restaurantes e atrações turísticas precisavam de um lugar para cadastrar suas ofertas, e os clientes de um jeito simples de aproveitá-las. O Magipass é esse sistema: os estabelecimentos publicam suas ofertas, e o cliente compra um passe em compra única para usar os descontos de todos os locais parceiros.",
       "role": "Projetei a arquitetura e desenvolvi tanto o app mobile quanto o backend, implementado como uma API RESTful.",
       "features": [
         "Compra e gerenciamento de passes",
@@ -268,7 +295,7 @@
     "deepquiz": {
       "imageAlt": "Captura de tela do app DeepQuiz",
       "problem": "Quizzes estáticos não se adaptam ao que a pessoa já sabe. O DeepQuiz gera perguntas sob demanda e se ajusta ao nível do usuário.",
-      "role": "TODO(content): meu papel no DeepQuiz",
+      "role": "Idealizei o projeto e o desenvolvi por completo, principalmente para uso pessoal.",
       "features": [
         "Perguntas e respostas geradas dinamicamente com a API Gemini do Google",
         "Uma experiência de aprendizado que se adapta ao nível de conhecimento do usuário",
@@ -276,26 +303,10 @@
         "Uma interface interativa para várias áreas de interesse"
       ],
       "challenges": [
-        "TODO(content): desafios técnicos do DeepQuiz"
+        "Estabelecer uma forma uniforme de enviar os dados para a API, de modo que o retorno sempre venha como esperado"
       ],
       "outcomes": [
         "No ar na web, com o código-fonte no GitHub."
-      ]
-    },
-    "wegia": {
-      "imageAlt": "Captura de tela da tela inicial do Wegia com o menu de módulos",
-      "problem": "TODO(content): o problema que o Wegia resolve para a ONG",
-      "role": "Desenvolvedor full-stack durante meu estágio e período de trabalho: parte do módulo PET, alterações em outros módulos e interfaces gerais do site.",
-      "features": [
-        "Parte do módulo PET",
-        "Alterações em outros módulos do sistema",
-        "Interfaces gerais do site"
-      ],
-      "challenges": [
-        "TODO(content): desafios técnicos do Wegia"
-      ],
-      "outcomes": [
-        "TODO(content): resultados do Wegia"
       ]
     }
   },

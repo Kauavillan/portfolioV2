@@ -7,6 +7,12 @@ import type { OptimizedImage } from "./types";
 
 /** Files: `${src}-${width}.avif` and `${src}-${width}.webp` for each width. */
 export const PROJECT_IMAGES: Readonly<Record<string, OptimizedImage>> = {
+  inin: {
+    src: "/img/projects/inin",
+    width: 1600,
+    height: 1600,
+    widths: [500, 800, 1200, 1600]
+  },
   magipass: {
     src: "/img/projects/magipass",
     width: 500,
@@ -37,12 +43,6 @@ export const PROJECT_IMAGES: Readonly<Record<string, OptimizedImage>> = {
     src: "/img/projects/deepquiz",
     width: 1600,
     height: 904,
-    widths: [500, 800, 1200, 1600]
-  },
-  wegia: {
-    src: "/img/projects/wegia",
-    width: 1600,
-    height: 826,
     widths: [500, 800, 1200, 1600]
   }
 };

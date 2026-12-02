@@ -3,7 +3,7 @@
 // project only needs its kind registered here, never a change to the engine.
 
 import type { ArtifactKind } from "@data/types";
-import { moduleGlobe } from "./module-globe";
+import { ecosystemMap } from "./ecosystem-map";
 import { neuralGraph } from "./neural-graph";
 import { phonePass } from "./phone-pass";
 import { qrLattice } from "./qr-lattice";
@@ -17,5 +17,5 @@ export const ARTIFACTS: Readonly<Record<ArtifactKind, ArtifactDef>> = {
   "qr-lattice": qrLattice,
   "tile-grid": tileGrid,
   "neural-graph": neuralGraph,
-  "module-globe": moduleGlobe,
+  "ecosystem-map": ecosystemMap,
 };

@@ -5,7 +5,7 @@
 //      and the same ICU arguments / rich-text tags per message;
 //   2. every entry of src/data/* has its translations (Work.projects, Case,
 //      Skills.groups, Journey.milestones, Sectors, Hud.nav);
-//   3. data invariants (unique kebab-case ids, ≤ 6 chips, valid evidence...).
+//   3. data invariants (unique kebab-case ids, ≤ 7 chips, valid evidence...).
 // It also lists the pending `TODO(content)` items (informational, never fails).
 //
 // Run: `pnpm run check:i18n`. The data files are plain TS without runtime
@@ -86,9 +86,12 @@ export async function runChecks() {
     if (seen.has(p.id)) fail(`duplicate project id: ${p.id}`);
     seen.add(p.id);
     if (!["professional", "personal"].includes(p.type)) fail(`${p.id}: invalid type`);
-    if (!Array.isArray(p.stack) || p.stack.length === 0 || p.stack.length > 6)
-      fail(`${p.id}: stack must have 1–6 chips`);
-    if (!p.links || Object.keys(p.links).length === 0) fail(`${p.id}: needs at least one link`);
+    if (!Array.isArray(p.stack) || p.stack.length === 0 || p.stack.length > 7)
+      fail(`${p.id}: stack must have 1–7 chips`);
+    // A featured project's case file is its content: it may have nowhere to link to yet
+    // (like a variant). The archive entry IS the link, so it needs one.
+    if (!p.links) fail(`${p.id}: needs a links object`);
+    else if (!p.featured && Object.keys(p.links).length === 0) fail(`${p.id}: needs at least one link`);
     needs(`Work.projects.${p.id}.kind`, `project ${p.id}`);
     needs(`Work.projects.${p.id}.lead`, `project ${p.id}`);
     if (p.featured) {
@@ -105,8 +108,8 @@ export async function runChecks() {
         if (!kebab.test(v.id)) fail(`variant id is not kebab-case ascii: ${v.id}`);
         if (seen.has(v.id)) fail(`duplicate project or variant id: ${v.id}`);
         seen.add(v.id);
-        if (!Array.isArray(v.stack) || v.stack.length === 0 || v.stack.length > 6)
-          fail(`${v.id}: stack must have 1–6 chips`);
+        if (!Array.isArray(v.stack) || v.stack.length === 0 || v.stack.length > 7)
+          fail(`${v.id}: stack must have 1–7 chips`);
         if (!Array.isArray(v.mood) || v.mood.length !== 2 || !v.mood.every((c) => /^#[0-9a-f]{6}$/i.test(c)))
           fail(`${v.id}: mood must be two #rrggbb colors`);
         needs(`Work.projects.${v.id}.kind`, `variant ${v.id}`);
@@ -137,7 +140,7 @@ export async function runChecks() {
   }
 
   for (const m of MILESTONES) {
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m.date)) fail(`milestone ${m.id}: date must be YYYY-MM`);
+    if (!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(m.date)) fail(`milestone ${m.id}: date must be YYYY-MM or YYYY`);
     needs(`Journey.milestones.${m.id}.title`, `milestone ${m.id}`);
     needs(`Journey.milestones.${m.id}.text`, `milestone ${m.id}`);
   }
@@ -149,6 +152,12 @@ export async function runChecks() {
 
 
   const todos = [];
+  // Placeholders that live in the data files, not in the messages (a stack chip).
+  for (const p of PROJECTS) {
+    for (const app of [p, ...(p.variants ?? [])]) {
+      if (app.stack.some((chip) => chip.includes("TODO(content)"))) todos.push(`data: ${app.id}.stack`);
+    }
+  }
   for (const [lang, flat] of [["en", flatEn], ["pt", flatPt]]) {
     for (const [k, v] of flat) if (typeof v === "string" && v.includes("TODO(content)")) todos.push(`${lang}: ${k}`);
   }

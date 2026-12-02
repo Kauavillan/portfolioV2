@@ -13,8 +13,8 @@ test("without WebGL the page is a complete, usable site", async ({ page }) => {
     await expect(page.locator(`#${id}`)).toBeAttached();
   }
   // A case file still opens.
-  await page.goto("/#case-wegia");
-  await expect(page.locator('dialog[data-case="wegia"]')).toBeVisible();
+  await page.goto("/#case-inin");
+  await expect(page.locator('dialog[data-case="inin"]')).toBeVisible();
   expect(real(errors.list())).toEqual([]);
 });
 

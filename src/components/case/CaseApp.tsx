@@ -26,6 +26,7 @@ export default function CaseApp({ app }: { app: ProjectApp }) {
   const features = list("features");
   const challenges = list("challenges");
   const outcomes = list("outcomes");
+  const stack = visible(app.stack);
 
   return (
     <>
@@ -90,16 +91,18 @@ export default function CaseApp({ app }: { app: ProjectApp }) {
         </section>
       ) : null}
 
-      <section className={`${styles.block} ${styles.wide}`}>
-        <h3>{t("ui.stack")}</h3>
-        <ul className={styles.stack}>
-          {app.stack.map((tech) => (
-            <li key={tech} className="chip">
-              {tech}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {stack.length > 0 ? (
+        <section className={`${styles.block} ${styles.wide}`}>
+          <h3>{t("ui.stack")}</h3>
+          <ul className={styles.stack}>
+            {stack.map((tech) => (
+              <li key={tech} className="chip">
+                {tech}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className={styles.actions}>
         {links.website ? (

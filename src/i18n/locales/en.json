@@ -100,9 +100,13 @@
       "label": "Choose which app to show"
     },
     "projects": {
+      "inin": {
+        "kind": "Innovation platform",
+        "lead": "A platform to map, monitor and analyze regional innovation ecosystems, bringing organizations, people, projects, events and connections together in one place."
+      },
       "magipass": {
         "kind": "Mobile app · Expo",
-        "lead": "Passes that unlock exclusive offers from partner businesses: a mobile app and a REST API, built end to end."
+        "lead": "A platform where restaurants and tourist attractions register their offers, and customers buy a one-time pass that unlocks every discount. Mobile app and REST API, built end to end."
       },
       "saideira": {
         "kind": "Mobile app · Expo",
@@ -154,27 +158,31 @@
   },
   "Journey": {
     "title": "The path so far",
-    "lead": "A short timeline of what I've shipped and where this portfolio came from.",
+    "lead": "The studies and jobs that shaped how I build, from a technical course to apps in production.",
     "milestones": {
-      "portfolio-v1": {
-        "title": "First portfolio",
-        "text": "Started this portfolio with Next.js and SCSS."
+      "ufci-technical": {
+        "title": "Computing at UFCI/RJ",
+        "text": "Began the integrated high school and IT technician course at UFCI/RJ (Universidade Federal de Ciência e Inovação) in Nova Friburgo, where I built my foundation in programming."
       },
-      "portfolio-v2": {
-        "title": "Second pass",
-        "text": "Added the project showcase, a skills carousel, a contact form and pt/en translations."
+      "confraria": {
+        "title": "First internship",
+        "text": "Joined the open-source WeGIA ERP at Confraria dos Miados e Latidos: new features and security fixes in PHP, plus WordPress work on the organization's blog and online store."
       },
-      "deepquiz": {
-        "title": "DeepQuiz",
-        "text": "A quiz app powered by Google's Gemini API joins the portfolio."
+      "ufci-degree": {
+        "title": "Information Systems degree",
+        "text": "Started the bachelor's degree in Information Systems at UFCI/RJ (Universidade Federal de Ciência e Inovação) in Nova Friburgo, which I'm still pursuing alongside work."
       },
-      "entropyle": {
-        "title": "Entropyle",
-        "text": "A word game where every round bends the rules joins the portfolio."
+      "lar-abrigo": {
+        "title": "Sole developer",
+        "text": "Became the only developer at Lar Abrigo Amor a Jesus, adapting and maintaining the WeGIA ERP for its daily needs and updating the institution's WordPress site."
       },
-      "portfolio-v3": {
-        "title": "This portfolio, in 3D",
-        "text": "Rebuilding it as an explorable world you fly through by scrolling."
+      "dto": {
+        "title": "Agency internship",
+        "text": "At DTO Publicidade I kept client systems running, added features and started a new Laravel platform, modeling its database from documented requirements."
+      },
+      "prion": {
+        "title": "Full stack at Prion Software",
+        "text": "Now I lead the whole cycle of the company's own products: Expo and React Native apps, Next.js sites, ASP.NET Core APIs, payments with Stripe and RevenueCat, and releases on Google Play and the App Store."
       }
     }
   },
@@ -196,9 +204,28 @@
       "outcomes": "Outcomes",
       "stack": "Stack"
     },
+    "inin": {
+      "imageAlt": "InIn presentation: the ecosystem network, with organizations, people, projects, events and opportunities around a central hub, and below it the ecosystem map and dashboard",
+      "problem": "InIn (Inteligência em Inovação) is a platform that centralizes the registration and monitoring of the actors of a regional innovation ecosystem: governments, universities, startups, companies, innovation environments, investors and civil society. The actors themselves register their organizations, projects, events and opportunities, and connect with each other through typed relationships, such as partnership, mentorship and investment. Registrations go through a curation flow and only appear publicly once an administrator approves them, which keeps the base reliable. Cities and organizations that used to have no shared record of who is active, how they relate and what they have already achieved now have this single picture.",
+      "role": "I was the project's developer, working on my own from gathering requirements with the client through to deployment.",
+      "features": [
+        "A public ecosystem map, open to any visitor without creating an account",
+        "An executive dashboard with indicators",
+        "Exportable reports for funders and other stakeholders",
+        "A connection graph that shows the density of the network and its most connected organizations",
+        "A curation flow: nothing becomes public before an administrator approves it",
+        "Sensitive data, such as the CPF, is never shown publicly, in line with the LGPD"
+      ],
+      "challenges": [
+        "Storing data consistently for entities whose values vary a lot, such as the organizations in the system"
+      ],
+      "outcomes": [
+        "The initial system was deployed for the first tests in the municipality."
+      ]
+    },
     "magipass": {
       "imageAlt": "Magipass logo: three white sparkles on a blue background",
-      "problem": "Exclusive offers from partner businesses needed one app where customers buy passes and redeem offers, and where businesses and administrators manage them.",
+      "problem": "Restaurants and tourist attractions needed a place to register their offers, and customers a simple way to use them. Magipass is that system: venues publish their offers, and customers buy a one-time pass to use the discounts of every partner venue.",
       "role": "I designed the architecture and built both the mobile app and the backend, implemented as a RESTful API.",
       "features": [
         "Pass purchase and management",
@@ -268,7 +295,7 @@
     "deepquiz": {
       "imageAlt": "Screenshot of the DeepQuiz app",
       "problem": "Static quizzes can't adapt to what a learner already knows. DeepQuiz generates questions on demand and adjusts to the user's level.",
-      "role": "TODO(content): my role in DeepQuiz",
+      "role": "I conceived the project and built it entirely, mainly for my own personal use.",
       "features": [
         "Questions and answers generated dynamically with Google's Gemini API",
         "A learning experience that adapts to the user's knowledge level",
@@ -276,26 +303,10 @@
         "An interactive interface for many areas of interest"
       ],
       "challenges": [
-        "TODO(content): technical challenges of DeepQuiz"
+        "Establishing a uniform way of sending data to the API, so the response always comes back as expected"
       ],
       "outcomes": [
         "Live on the web, with the source code on GitHub."
-      ]
-    },
-    "wegia": {
-      "imageAlt": "Screenshot of the Wegia home screen with its module menu",
-      "problem": "TODO(content): the problem Wegia solves for the NGO",
-      "role": "Full-stack developer during my internship and work period: part of the PET module, changes in other modules and general website interfaces.",
-      "features": [
-        "Part of the PET module",
-        "Changes across other modules of the system",
-        "General website interfaces"
-      ],
-      "challenges": [
-        "TODO(content): technical challenges of Wegia"
-      ],
-      "outcomes": [
-        "TODO(content): results of Wegia"
       ]
     }
   },

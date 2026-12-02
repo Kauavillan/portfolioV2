@@ -37,13 +37,13 @@ const QUALITY = { avif: [64, 56, 46, 36], webp: [86, 78, 70, 60] };
  * ladder from the source size; `texture: true` also emits `<id>-tex.webp`.
  */
 const SOURCES = [
+  { id: "inin", src: "assets-src/projects/inin.png", dir: "public/img/projects", urlDir: "/img/projects" },
   { id: "magipass", src: "assets-src/projects/magipass.png", dir: "public/img/projects", urlDir: "/img/projects", texture: true },
   // Saideira is a variant of the Magipass project (`projects.ts`): same pipeline, keyed by its own id.
   { id: "saideira", src: "assets-src/projects/saideira.png", dir: "public/img/projects", urlDir: "/img/projects", texture: true },
   { id: "qrypt", src: "assets-src/projects/qrypt.png", dir: "public/img/projects", urlDir: "/img/projects" },
   { id: "entropyle", src: "assets-src/projects/entropyle.png", dir: "public/img/projects", urlDir: "/img/projects" },
   { id: "deepquiz", src: "assets-src/projects/deep-quiz.png", dir: "public/img/projects", urlDir: "/img/projects" },
-  { id: "wegia", src: "assets-src/projects/wegia.png", dir: "public/img/projects", urlDir: "/img/projects" },
   // Shown at 88 CSS px: 2× and 3× densities.
   { id: "profile-avatar", src: "assets-src/profile-avatar.png", dir: "public/img", urlDir: "/img", widths: [176, 264] },
 ];

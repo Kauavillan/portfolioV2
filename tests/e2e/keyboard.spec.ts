@@ -72,11 +72,11 @@ test("headings: one h1, no skipped levels; landmarks are in place", async ({ pag
 
 test("a case file is fully keyboard-operable: open, focus stays inside, Esc closes", async ({ page }) => {
   await ready(page);
-  const open = page.locator('[data-open-case="wegia"]').first();
+  const open = page.locator('[data-open-case="inin"]').first();
   await open.scrollIntoViewIfNeeded();
   await open.focus();
   await page.keyboard.press("Enter");
-  const dialog = page.locator('dialog[data-case="wegia"]');
+  const dialog = page.locator('dialog[data-case="inin"]');
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute("aria-labelledby", /.+/);
 

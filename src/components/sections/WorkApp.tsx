@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { ATTR, attr } from "@lib/contract";
 import type { ProjectApp } from "@data/index";
+import { visible } from "@/utils/content";
 import Button from "@components/items/Button";
 import styles from "@styles/Work.module.scss";
 
@@ -18,6 +19,8 @@ interface WorkAppProps {
 export default function WorkApp({ app, titleId }: WorkAppProps) {
   const t = useTranslations("Work");
   const { links } = app;
+  // A stack that is still a TODO(content) placeholder is hidden in production: no empty list.
+  const stack = visible(app.stack);
 
   return (
     <>
@@ -31,13 +34,15 @@ export default function WorkApp({ app, titleId }: WorkAppProps) {
         {t(`projects.${app.id}.lead`)}
       </p>
 
-      <ul className={styles.stack} aria-label={t("stack")} {...attr(ATTR.reveal)}>
-        {app.stack.map((tech) => (
-          <li key={tech} className="chip">
-            {tech}
-          </li>
-        ))}
-      </ul>
+      {stack.length > 0 ? (
+        <ul className={styles.stack} aria-label={t("stack")} {...attr(ATTR.reveal)}>
+          {stack.map((tech) => (
+            <li key={tech} className="chip">
+              {tech}
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <div className={styles.actions} {...attr(ATTR.reveal)}>
         <Button variant="solar" text={t("openCase")} {...attr(ATTR.openCase, app.id)} />

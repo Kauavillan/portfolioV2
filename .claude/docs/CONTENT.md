@@ -9,7 +9,7 @@ The **code** side is planned in `.claude/docs/TASKS.md`. The **content** side de
 | # | Decision | Suggested default | Blocks |
 |---|---|---|---|
 | D1 | **World theme/metaphor.** The reference uses a "space observatory" (star, rings, lens, constellation, beacon). Keep space or create another world (e.g. neon city, ocean, circuit)? | Keep the **mechanics** identical and use your own space theme with **your own names and palette** (so tasks T17–T24 hold as written). If you pick another theme, only T17–T24 change (scenes), the rest does not | T03, T17–T24 |
-| D2 | **Which 5 projects go into the 3D world** (one 3D artifact each) | Magipass · QRypt · Entropyle · DeepQuiz · Wegia. They go in the *archive*: NeonNest, Space Tourism | T11, T14, T21 |
+| D2 | **Which 5 projects go into the 3D world** (one 3D artifact each) | InIn · Magipass (with Saideira) · QRypt · Entropyle · DeepQuiz. They go in the *archive*: WeGIA, NeonNest, Space Tourism (WeGIA moved there when InIn took the first slot, 2026-12-01) | T11, T14, T21 |
 | D3 | **Palette and fonts** | Start from the reference's tokens (`--ink`, `--star`, `--solar`, `--ion`) and swap the main accent for your own | T03 |
 | D4 | **Names of the 6 sectors** (shown in the locator) | Pick your own names, 1–2 words, pt/en | T04 |
 | D5 | **Booking link** ("Book a call") | If you don't have one, replace the CTA with "Get in touch" → `#contact` | T07, T13 |
@@ -51,7 +51,7 @@ All site copy is written in both `pt` **and** `en` (the site stays bilingual). K
 - [ ] Each skill with `evidence`: **`shipped`** (used in a published project above → bright star) or **`stated`** (known, but without a project → dim star). Be honest: the section legend explains the difference
 
 ### Journey (F30)
-- [ ] 6–9 milestones (date + title + 1 sentence). Suggestions from the repository history: first projects (Frontend Mentor), NeonNest, Wegia (internship), Magipass, QRypt, DeepQuiz, Entropyle, "this portfolio v3". `milestoneCount` = number of milestones
+- [x] 6–9 milestones (date + title + 1 sentence). Done 2026-12-01 with 6 career/study milestones from the résumé (see §7). `milestoneCount` = number of milestones
 
 ### Contact (F30)
 - [ ] Title + lead; CTAs; contact list (email, GitHub, LinkedIn); keep the current **form**
@@ -98,7 +98,8 @@ Each artifact is a simple procedural object (primitives + 1 material/shader), li
 | QRypt | QR Code security | matrix of instanced cubes forming a QR, with a lock/ring that "signs" it |
 | Entropyle | word game | grid of letter tiles (instanced) that change color and shuffle (entropy modifier) |
 | DeepQuiz | AI-powered quiz | graph of connected glowing nodes with a central "?" |
-| Wegia | NGO web system | globe/network of points or modules that snap together |
+| InIn | regional innovation ecosystem platform | a network of nodes (organizations, people, projects, events, opportunities) around a map-pin hub, over topographic contour lines |
+| WeGIA (archive) | NGO web system | (no artifact — goes to the archive; its former module globe was removed with it) |
 | NeonNest (archive) | cyberpunk e-commerce | (no artifact — goes to the archive) |
 
 ## 5. Inventory of current assets and destination
@@ -126,7 +127,7 @@ M1 (T01–T14) shipped with **defaults for the pending decisions** so nothing bl
 | # | What was done | Where to change it |
 |---|---|---|
 | D1 | Own space-station theme (names below); only affects T17–T24 later | `Sectors.*` in `en.json`/`pt.json`, `src/data/world.ts` |
-| D2 | Featured: Magipass · QRypt · Entropyle · DeepQuiz · Wegia. Archive: NeonNest, Space Tourism | `featured` in `src/data/projects.ts` |
+| D2 | Featured: InIn · Magipass (+ Saideira) · QRypt · Entropyle · DeepQuiz. Archive: WeGIA, NeonNest, Space Tourism | `featured` in `src/data/projects.ts` |
 | D3 | Own accent: coral `#ff7a59` + periwinkle `#7da2ff` (contrast checked) | `src/styles/_tokens.scss` only |
 | D4 | Sectors: Launch pad · Crew deck · Cargo bay · Star chart · Flight log · Signal tower (pt: Lançamento · Tripulação · Hangar · Carta estelar · Diário de bordo · Torre de sinal) | `Sectors.*` |
 | D5 | No booking link → "Get in touch" → `#contact`; contact CTA is `mailto:` | `Hud.cta`, `Contact.*` |
@@ -135,18 +136,16 @@ M1 (T01–T14) shipped with **defaults for the pending decisions** so nothing bl
 | D8 | Avatar kept, small (88px) in About | `src/components/sections/About.tsx` |
 
 ### Placeholders (`TODO(content)`) — hidden on the production site, visible in `next dev`
-Run `npm run check:i18n` for the live list. Today (same keys in en **and** pt):
-- `About.p3` — third paragraph (your working principle)
-- `Case.<id>.challenges` — **all five** projects
-- `Case.qrypt.role`, `Case.entropyle.role`, `Case.deepquiz.role` — your role in each
-- `Case.qrypt.outcomes`, `Case.wegia.outcomes` — results
-- `Case.wegia.problem` — what problem Wegia solves for the NGO
+Run `pnpm run check:i18n` for the live list. As of 2026-12-02 no `TODO(content)` string is left in `en.json`/`pt.json` (DeepQuiz's role and challenge were the last ones: role = conceived and built it alone, mainly for personal use; challenge = a uniform way of sending data to the API so the response always comes back as expected). What remains are markers in `src/data/projects.ts`:
+- InIn (added 2026-12-01): its public link (`links` is empty until it has one) and whether it is a *professional* or a *personal* project (assumed professional)
+- Saideira: the rest of its stack (copied from Magipass) and the App Store link once the iOS app is published
 
 ### New copy added in M2
 - `Footer.world` — "World rendered live with three.js." / "Mundo renderizado ao vivo com three.js." (shown only while the 3D world is actually rendered). Please read it in both languages.
 
 ### Decisions taken in M3 (no new copy: the 3D world has no text)
-- The five 3D objects follow the suggested mapping — Magipass: holographic pass card · QRypt: QR lattice with a padlock · Entropyle: flipping tile board · DeepQuiz: neural graph around a "?" · Wegia: module globe — each tinted by its project's `mood`. Swap a project's object by changing `artifact` in `src/data/projects.ts` (the five kinds live in `src/world/scenes/artifacts/`).
+- The five 3D objects follow the suggested mapping — Magipass: holographic pass card · QRypt: QR lattice with a padlock · Entropyle: flipping tile board · DeepQuiz: neural graph around a "?" · InIn: ecosystem map — each tinted by its project's `mood`. Swap a project's object by changing `artifact` in `src/data/projects.ts` (the five kinds live in `src/world/scenes/artifacts/`).
+- InIn's copy: the short description is `Work.projects.inin.lead`; the long one is split in the case file, its first paragraph as `Case.inin.problem` and the second one as the `Case.inin.features` list (nothing added, nothing dropped). Its image is `assets-src/projects/inin.png`. WeGIA keeps only its archive line (`Work.projects.wegia`); its old case-file text is in git history.
 - Only Magipass's object shows its image (512 px). The other screenshots are 1863–2926 px wide, and the engine refuses textures above 1024 px: once T31 ships optimized variants, set `wantsTexture` on that project's artifact kind to use them.
 - Hovering a project object only changes the cursor and scales the object; clicking or tapping it opens the case file. Keyboard users keep the "Open case file" buttons.
 
@@ -155,8 +154,8 @@ Run `npm run check:i18n` for the live list. Today (same keys in en **and** pt):
 - The intro line is `Kauã Villa Nova · Portfolio` / `Portfólio` (`Intro.line`); skip button, loading status and every sound-panel label are in both languages (`Intro.*`, `Sound.*`) — please read them.
 
 ### Also needed (not placeholders — simply absent)
-- **Journey:** only 5 milestones exist (the ones the git history can date). Add the rest in `src/data/milestones.ts` + `Journey.milestones.<id>` (en/pt): first projects (Frontend Mentor), NeonNest, Wegia internship, Magipass, QRypt, the degree. `MILESTONES.length` also sizes the 3D helix.
-- **Skills:** confirm Stripe / RevenueCat (flip to `shipped` and add to Magipass's stack if they ship there).
+- **Journey:** rebuilt on 2026-12-01 from the owner's résumé: 6 milestones (IT technician course 2020, first internship 2022-04, Information Systems degree 2023-03, Lar Abrigo 2023-04, DTO Publicidade 2024-03, Prion Software 2024-06), each dated by when it started. The five old entries that tracked this portfolio's git history (portfolio v1/v2, DeepQuiz, Entropyle, v3) were dropped, since the projects already live in Work. A date may be `YYYY` when the month is unknown (the course start). Not dated, so not listed: Magipass, Saideira, QRypt, the first Frontend Mentor projects. `MILESTONES.length` also sizes the 3D helix.
+- **Skills:** ~~confirm Stripe / RevenueCat~~ done 2026-12-01: both are `shipped` (Magipass and Saideira use them) and are chips in both stacks, which raised the chip cap from 6 to 7.
 - Reused from you: the two About paragraphs (verbatim) and the facts in your project descriptions. **Written by me as first drafts — please read them in both languages, it is your voice:** the hero lead, About title and services, section titles/leads, the one-line project leads and `kind`s, the case-file *problem / features / outcomes* lines (derived from your old descriptions, no invented facts), the journey milestone texts, and the HUD / intro / sound / contact strings.
 
 ### Decisions taken in M5 (release) — please review
@@ -165,14 +164,14 @@ Run `npm run check:i18n` for the live list. Today (same keys in en **and** pt):
 - **The site URL** comes from `NEXT_PUBLIC_SITE_URL` (see `.env.example`). It decides every canonical, hreflang, OG and sitemap URL: set it to your real domain.
 - **Contact form:** 3 messages per IP per 10 minutes, subject ≤ 120 and message ≤ 4000 characters (`EMAIL_LIMITS` in `src/validations/emailForm.ts`); a hidden "website" field catches bots. The visitor sees three translated messages: check the fields / too many messages / something went wrong (`EmailForm.messages.*`, `Validations.*` — new: `rateLimited`, `subjectTooLong`, `messageTooLong`).
 - **Accessible name of the language buttons** is now "EN, English" / "PT, Português".
-- **Alt texts** of the five case-file images already exist in both languages (`Case.<id>.imageAlt`); the screenshots are still the old ones (D6). If you redo them (clean 1600×1000), drop them in `assets-src/projects/` under the same names and run `npm run optimize:images`.
-- **Still open from earlier milestones:** the 24 `TODO(content)` entries (`npm run check:i18n` lists them), five more journey milestones, and Stripe/RevenueCat evidence. None blocks the release: placeholders are hidden in production.
+- **Alt texts** of the five case-file images already exist in both languages (`Case.<id>.imageAlt`); the screenshots are still the old ones (D6). If you redo them (clean 1600×1000), drop them in `assets-src/projects/` under the same names and run `pnpm run optimize:images`.
+- **Still open from earlier milestones:** the 24 `TODO(content)` entries (`pnpm run check:i18n` lists them). None blocks the release: placeholders are hidden in production.
 
 
 ### Saideira, grouped with Magipass (added after M5): please review
 - **Decision:** Saideira shares Magipass's featured slot behind a switch instead of taking a sixth/second one (D2 still reads five projects). Everything about it is in `src/data/projects.ts` (`variants`), the `saideira` keys of `Work.projects` / `Case` in both languages, and `assets-src/projects/saideira.png`.
 - **Facts used verbatim from you:** derived from Magipass's structure; exclusive offers at bars and restaurants that serve draft beer; monthly subscription with free drinks at partner venues or other discounts; passes purchase and management, now with free months when a user invites another and management of discounts on the passes; browsing venues with current events and offers; sign-in and user management **repeat Magipass's two bullets word for word**; your role (designed the differences from Magipass, built the new app and API); the challenge (subscription and referral-discount architecture consistent on every platform).
 - **Written by me, please read in both languages:** the one-line lead and `kind`, and the "problem" sentence (it frames your description as the need it answers).
-- **Assumptions to confirm** (all in `projects.ts` as `TODO(content)` comments except the type): `type` is inherited from Magipass (**professional**); the stack chips are **copied from Magipass** (Expo, Next.js, TypeScript, C#, MariaDB), confirm what the new API really uses; the links are the website and the Google Play page you gave me; there is **no App Store link yet** (`TODO(content)` in `projects.ts`).
+- **Assumptions to confirm** (all in `projects.ts` as `TODO(content)` comments except the type): `type` is inherited from Magipass (**professional**); the stack chips are **copied from Magipass** (Expo, Next.js, TypeScript, C#, MariaDB, Stripe, RevenueCat; Stripe and RevenueCat are confirmed for both apps, the rest is not), confirm what the new API really uses; the links are the website and the Google Play page you gave me; there is **no App Store link yet** (`TODO(content)` in `projects.ts`).
 - **Outcome:** `Case.saideira.outcomes` says the system was delivered with more than 10 partner venues (your words; "delivered" is mine, change it to "launched" or "in operation" if that is closer).
 - **Sky and 3D colors:** amber `#ffb400` and a lighter navy `#2f6f9f` derived from the logo (`mood` of the variant). Change it in `projects.ts`.

@@ -3,9 +3,8 @@ import type { SkillGroup } from "./types";
 // `evidence` must be honest (CONTENT.md): `shipped` only for what appears in a
 // published project of `projects.ts`; everything else is `stated`.
 // Group labels live in i18n (`Skills.groups.<id>`).
-//
-// TODO(content): confirm Stripe / RevenueCat — if they ship in Magipass, flip to
-// "shipped" and add them to its stack.
+// Stripe and RevenueCat are `shipped`: Magipass and Saideira both use them (confirmed
+// by the owner on 2026-12-01), and both appear in those projects' stacks.
 
 export const SKILL_GROUPS: readonly SkillGroup[] = [
   {
@@ -49,8 +48,8 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
   {
     id: "payments",
     skills: [
-      { name: "Stripe", evidence: "stated" },
-      { name: "RevenueCat", evidence: "stated" },
+      { name: "Stripe", evidence: "shipped" },
+      { name: "RevenueCat", evidence: "shipped" },
     ],
   },
   {

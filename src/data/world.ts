@@ -30,5 +30,5 @@ export const ARTIFACT_KINDS: readonly ArtifactKind[] = [
   "qr-lattice",
   "tile-grid",
   "neural-graph",
-  "module-globe",
+  "ecosystem-map",
 ];
