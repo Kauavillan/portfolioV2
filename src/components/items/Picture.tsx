@@ -13,7 +13,7 @@ interface PictureProps {
 /**
  * AVIF + WebP at several widths, with the intrinsic `width`/`height` so the
  * layout never shifts. The files are produced ahead of time by
- * `npm run optimize:images`, so `next/image`'s on-demand optimizer would only
+ * `pnpm run optimize:images`, so `next/image`'s on-demand optimizer would only
  * repeat that work (and tie the site to a host that runs it): plain `<picture>`
  * is the deliberate choice here (ARCHITECTURE §13).
  */

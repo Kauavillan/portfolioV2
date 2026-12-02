@@ -1,10 +1,10 @@
 # Performance, leaks and contrast — measured (T33 · T34)
 
-Everything below was measured on **2026-11-24** on the owner's Mac (Apple GPU, Chrome, headless), against a **production build** (`npm run build` + `next start`). Reproduce with the scripts named in each section. Nothing here comes from `next dev`.
+Everything below was measured on **2026-11-24** on the owner's Mac (Apple GPU, Chrome, headless), against a **production build** (`pnpm run build` + `next start`). Reproduce with the scripts named in each section. Nothing here comes from `next dev`.
 
 > **What this cannot tell you.** Real phones. CPU throttling slows the main thread only; the GPU of a Mac is far faster than a mid-range Android's. The numbers say the *code* is cheap (short tasks, steady memory, no leaks) — they do not say 60 fps on a 2019 phone. That is the T37 preview checklist (`DEPLOY.md`).
 
-## 1. Bundle (`npm run check:bundle`, runs in CI)
+## 1. Bundle (`pnpm run check:bundle`, runs in CI)
 
 | What | Size (gzip) | Budget | Notes |
 |---|---|---|---|

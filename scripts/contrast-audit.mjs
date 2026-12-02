@@ -12,7 +12,7 @@
 //      text colour (alpha blended over that pixel). AA: 4.5:1, or 3:1 for large
 //      text (≥ 24 px, or ≥ 18.66 px bold).
 //
-//   npm run build && npx next start -p 3100 &
+//   pnpm run build && pnpm exec next start -p 3100 &
 //   node scripts/contrast-audit.mjs [--url http://localhost:3100] [--path /pt] [--width 390] [--hover-rail] [--app saideira]
 //
 // `--app <id>` picks that app on the switch of a project that groups several (Magipass + Saideira)

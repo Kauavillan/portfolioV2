@@ -8,7 +8,7 @@
 //   3. data invariants (unique kebab-case ids, ≤ 6 chips, valid evidence...).
 // It also lists the pending `TODO(content)` items (informational, never fails).
 //
-// Run: `npm run check:i18n`. The data files are plain TS without runtime
+// Run: `pnpm run check:i18n`. The data files are plain TS without runtime
 // imports, so Node's built-in type stripping can load them (Node ≥ 22.18).
 
 import { readFileSync } from "node:fs";

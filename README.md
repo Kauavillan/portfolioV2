@@ -6,35 +6,35 @@ Inspired by the *experience* of [2k-aakaash.vercel.app](https://2k-aakaash.verce
 
 ## Running
 
-Needs **Node ≥ 22** (the content checks load TypeScript with Node's built-in type stripping).
+Needs **Node ≥ 22** (the content checks load TypeScript with Node's built-in type stripping) and **[pnpm](https://pnpm.io/installation)**. The pnpm version is pinned by `packageManager` in `package.json`, and pnpm's own settings (overrides, the dependency build-script allowlist) live in `pnpm-workspace.yaml`.
 
 ```bash
-npm ci              # respects the lockfile
-npm run dev         # http://localhost:3000  (Portuguese at /pt)
-npm run build && npm start
+pnpm install --frozen-lockfile   # respects pnpm-lock.yaml
+pnpm run dev                     # http://localhost:3000  (Portuguese at /pt)
+pnpm run build && pnpm start
 ```
 
 | Command | What it does |
 |---|---|
-| `npm run lint` · `npm run typecheck` | ESLint (also forbids `three` outside `src/world`) · `tsc --noEmit` |
-| `npm test` | Vitest: unit tests of the pure logic, the contact API with a mocked transport, i18n parity, image budgets (~0.3 s) |
-| `npm run test:e2e` | Playwright against a **production** build (`npm run build` first). See below |
-| `npm run check:i18n` | en/pt parity + data coverage, and lists the pending `TODO(content)` items |
-| `npm run check:bundle` | after a build: initial JS ≤ 230 KB gzip, `three` and the audio graph only in lazy chunks |
-| `npm run optimize:images` | rebuilds `public/img/**` (AVIF + WebP, textures) and `src/data/project-images.ts` from `assets-src/` |
-| `npm run generate:icons` | rebuilds the PNG icons from the SVG mark |
+| `pnpm run lint` · `pnpm run typecheck` | ESLint (also forbids `three` outside `src/world`) · `tsc --noEmit` |
+| `pnpm test` | Vitest: unit tests of the pure logic, the contact API with a mocked transport, i18n parity, image budgets (~0.3 s) |
+| `pnpm run test:e2e` | Playwright against a **production** build (`pnpm run build` first). See below |
+| `pnpm run check:i18n` | en/pt parity + data coverage, and lists the pending `TODO(content)` items |
+| `pnpm run check:bundle` | after a build: initial JS ≤ 230 KB gzip, `three` and the audio graph only in lazy chunks |
+| `pnpm run optimize:images` | rebuilds `public/img/**` (AVIF + WebP, textures) and `src/data/project-images.ts` from `assets-src/` |
+| `pnpm run generate:icons` | rebuilds the PNG icons from the SVG mark |
 | `node scripts/perf-audit.mjs` · `--leaks` · `--hidden` | load metrics, FPS along the scroll path, 10-rebuild leak check, hidden-tab check |
 | `node scripts/contrast-audit.mjs` | WCAG contrast of the text over the live 3D scene, per station |
 
 ### End-to-end tests
 
 ```bash
-npm run build
-npx playwright install chromium     # once (CI does this)
-npm run test:e2e                    # starts `next start` on :3100
-PW_CHANNEL=chrome npm run test:e2e  # use the installed Chrome instead
-PW_GL=metal npm run test:e2e        # real GPU on a Mac (default: software WebGL)
-PW_BASE_URL=https://preview.example npm run test:e2e   # against a deployed preview
+pnpm run build
+pnpm exec playwright install chromium   # once (CI does this)
+pnpm run test:e2e                       # starts `next start` on :3100
+PW_CHANNEL=chrome pnpm run test:e2e     # use the installed Chrome instead
+PW_GL=metal pnpm run test:e2e           # real GPU on a Mac (default: software WebGL)
+PW_BASE_URL=https://preview.example pnpm run test:e2e   # against a deployed preview
 ```
 
 They cover: both languages load with no console errors, the intro (skip by button and key), navigation and focus, case files (button, Esc, deep link, focus returned), `prefers-reduced-motion`, a world-less (`no-webgl`) page, SEO endpoints, the contact form (API mocked), axe on the home, an open case file, the sound panel and the phone menu, keyboard-only paths, and a leak check. The WebGL specs are the fragile ones on software GL; the `no-webgl` specs do not depend on a GPU.

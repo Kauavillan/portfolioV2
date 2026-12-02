@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-// The same checks `npm run check:i18n` prints for the owner.
+// The same checks `pnpm run check:i18n` prints for the owner.
 import { runChecks } from "../../scripts/check-i18n.mjs";
 
 describe("content and i18n", () => {

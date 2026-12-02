@@ -1,0 +1,18 @@
+# pnpm settings. This is a single-package project, not a workspace: pnpm 11
+# reads its settings from this file (not from package.json or .npmrc).
+
+# Same pins the npm `overrides` field used to hold: one copy of the React types.
+overrides:
+  "@types/react": 19.2.8
+  "@types/react-dom": 19.2.3
+
+# pnpm does not run dependency install scripts unless they are approved here, and
+# `strictDepBuilds` fails the install on any unreviewed one. None of these is needed:
+# the native binaries ship prebuilt through optional packages, and the scripts only
+# verify them or fall back to compiling from source.
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
+  fsevents: false
+  sharp: false
+  unrs-resolver: false

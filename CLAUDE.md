@@ -27,6 +27,7 @@ The `v3` branch is being migrated from a classic 2D sections site to an **explor
 
 | | Current | Notes |
 |---|---|---|
+| Package manager | ✅ **pnpm 11** (pinned by `packageManager` in `package.json`; `pnpm-lock.yaml`; overrides and the dependency build-script allowlist in `pnpm-workspace.yaml`). Moved from npm on 2026-12-01 | npm |
 | Framework | Next 16.1.1 (lockfile), React 19.2 | same |
 | i18n | `next-intl` 4 (`en` default, `pt`, `as-needed` prefix, `src/proxy.ts`) | same |
 | Styling | ✅ SCSS Modules + CSS custom properties (`_tokens.scss`); Unbounded/Manrope/JetBrains Mono via `next/font/google` | same |
@@ -36,28 +37,30 @@ The `v3` branch is being migrated from a classic 2D sections site to an **explor
 | State | `zustand`: `useUiStore` (menu, case, scroll locks, intro, world status) | `zustand` (UI + scroll locks) |
 | Contact | `react-hook-form` + `zod/mini` (loaded on first focus) → `/api/email` (nodemailer/SMTP): escaped, validated on both sides, honeypot, per-IP rate limit (T32) | same |
 | Tests / CI | ✅ Vitest (unit) + Playwright & axe (e2e, against a production build) + GitHub Actions (T35) | — |
-| Images | ✅ originals in `assets-src/`, AVIF + WebP variants generated into `public/img` by `npm run optimize:images`, drawn with `<picture>` (T31) | — |
+| Images | ✅ originals in `assets-src/`, AVIF + WebP variants generated into `public/img` by `pnpm run optimize:images`, drawn with `<picture>` (T31) | — |
 
 ## Commands
 
 ```bash
-npm run dev            # next dev --turbopack  → http://localhost:3000 (pt at /pt)
-npm run build          # production build
-npm run lint           # eslint .
-npm run typecheck      # tsc --noEmit
-npm test               # vitest run — unit tests (~0.3 s): pure logic, the contact API with a mocked transport, i18n parity, image budgets
-npm run test:e2e       # playwright against `next start` on :3100 — build first (PW_CHANNEL=chrome, PW_GL=metal: see README)
-npm run check:i18n     # en/pt parity + data↔translations coverage; lists pending TODO(content)
-npm run check:bundle   # after a build: initial JS ≤ 230 KB gzip; three/audio graph only in lazy chunks
-npm run optimize:images   # assets-src/ → public/img/** + src/data/project-images.ts
-npm run generate:icons    # SVG mark → apple-icon.png + public/pwa/*.png
+pnpm run dev            # next dev --turbopack  → http://localhost:3000 (pt at /pt)
+pnpm run build          # production build
+pnpm run lint           # eslint .
+pnpm run typecheck      # tsc --noEmit
+pnpm test               # vitest run — unit tests (~0.3 s): pure logic, the contact API with a mocked transport, i18n parity, image budgets
+pnpm run test:e2e       # playwright against `next start` on :3100 — build first (PW_CHANNEL=chrome, PW_GL=metal: see README)
+pnpm run check:i18n     # en/pt parity + data↔translations coverage; lists pending TODO(content)
+pnpm run check:bundle   # after a build: initial JS ≤ 230 KB gzip; three/audio graph only in lazy chunks
+pnpm run optimize:images   # assets-src/ → public/img/** + src/data/project-images.ts
+pnpm run generate:icons    # SVG mark → apple-icon.png + public/pwa/*.png
 node scripts/perf-audit.mjs [--leaks] [--hidden]   # load metrics, FPS per section, 10-rebuild leak check, hidden tab
 node scripts/contrast-audit.mjs [--path /pt] [--width 390] [--hover-rail]   # WCAG contrast of text over the live scene (--hover-rail: also the desktop nav rail, whose labels show only on hover)
 ```
 
 **Kill switch:** build with `NEXT_PUBLIC_DISABLE_WORLD=1` to ship without 3D — the engine is not even emitted (the page behaves as `no-webgl`); verify with `node scripts/check-bundle.mjs --expect-no-world`. Remove the variable to turn it back on.
 
-**Baseline (green at the end of M5, 2026-11-24):** `npm ci`, `lint` (0 problems), `typecheck`, `test` (120), `check:i18n`, `build`, `check:bundle` and the Playwright suite pass; `node_modules/next` matches the lockfile (16.1.1); `/en` and `/pt` are prerendered (`● SSG`). Initial JS is **219.6 KB gzip** (the budget is 230). CI is written (`.github/workflows/ci.yml`) but has not run yet: nothing has been pushed.
+**Baseline (green at the end of M5, 2026-11-24, on npm):** `npm ci`, `lint` (0 problems), `typecheck`, `test` (120), `check:i18n`, `build`, `check:bundle` and the Playwright suite pass; `node_modules/next` matches the lockfile (16.1.1); `/en` and `/pt` are prerendered (`● SSG`). Initial JS is **219.6 KB gzip** (the budget is 230). CI is written (`.github/workflows/ci.yml`) but has not run yet: nothing has been pushed.
+
+**Re-verified on pnpm (2026-12-01):** `pnpm install --frozen-lockfile`, `lint` (0 problems), `typecheck`, `test` (160), `check:i18n`, `build` and `check:bundle` (initial JS 220.7 KB gzip, lazy world 166.2 KB) pass on the same resolved versions as the old `package-lock.json` (next 16.1.1, typescript 5.8.3, eslint 9.29.0, sharp 0.35.5). The only dependency difference: npm's `optional`/`peer` `@swc/helpers@0.5.24` workaround (T01) has no pnpm counterpart.
 
 Verification history lives in `.claude/docs/PERFORMANCE.md` (M5: production build, real GPU, CPU throttled 4×/6×, desktop and phone viewports, both languages) and in the M1–M4 notes of `ARCHITECTURE.md` §13.
 
@@ -86,7 +89,7 @@ Aliases (`tsconfig.json`; `vitest.config.mts` mirrors the ones the tests need): 
 6. **Client only.** `three`, GSAP, Lenis and WebAudio never go into Server Components or the initial bundle. `next/dynamic({ssr:false})` does not work in a Server Component — use `import()` in an effect.
 7. **Styling.** SCSS Modules per component; colors, timings and radii come from tokens (CSS custom properties) — no magic values. Single layout breakpoint: **900 px**. Use `100svh` and `env(safe-area-inset-*)`.
 8. **Accessibility.** Targets ≥ 48 px (40 px on secondary buttons), `:focus-visible` always visible, native `<dialog>` for modals, focus returned on close, `aria-*` on menu/sound state, text with enough contrast over the scene.
-9. **Performance.** Respect the budgets in `ARCHITECTURE.md` §9. No heavy work outside the sliced boot; no `three` in the initial bundle (`npm run check:bundle` enforces it); images are pre-optimised by `npm run optimize:images` and drawn with `items/Picture` (a `<picture>` with AVIF + WebP) — `next/image` is not needed for them.
+9. **Performance.** Respect the budgets in `ARCHITECTURE.md` §9. No heavy work outside the sliced boot; no `three` in the initial bundle (`pnpm run check:bundle` enforces it); images are pre-optimised by `pnpm run optimize:images` and drawn with `items/Picture` (a `<picture>` with AVIF + WebP) — `next/image` is not needed for them.
 10. **No analytics/tracking** without an explicit decision from the owner.
 11. **Next 16.** The next-intl middleware lives in `src/proxy.ts`. The official documentation for the installed version is at `node_modules/next/dist/docs/01-app` — consult it before using an API you don't know well.
 12. **Scope.** Do not refactor what the task does not ask for. Do not add a dependency outside the list in `GAP-ANALYSIS.md` §3 without justifying it in the task.
@@ -102,7 +105,7 @@ Aliases (`tsconfig.json`; `vitest.config.mts` mirrors the ones the tests need): 
 
 ### Definition of Done
 
-- [ ] `npm run lint` and `npx tsc --noEmit` pass with no errors; `npm run build` passes
+- [ ] `pnpm run lint` and `pnpm exec tsc --noEmit` pass with no errors; `pnpm run build` passes
 - [ ] Task acceptance criteria met
 - [ ] pt and en complete; no hard-coded strings in the component
 - [ ] Verified at 1440 px and 390 px; reduced-motion; no-WebGL (if applicable); no console errors
@@ -131,9 +134,10 @@ Aliases (`tsconfig.json`; `vitest.config.mts` mirrors the ones the tests need): 
 - Switching language: next-intl navigates to a prefixed URL and the proxy redirects `/en` → `/`, which drops the `#hash`; `LanguageSwitch` restores it (and, for keyboard users, the focus) from a `sessionStorage` stash. Its size is fixed on purpose and it navigates only after the thumb lands, because the locale change remounts the page and the control with it — keep both, or the neighbours jump or the slide is cut in half. Don't "simplify" that away.
 - **Grouped projects (Magipass + Saideira):** a featured project can carry `variants` (a second app that shares its article, case file and 3D object behind a switch), so two near-identical products cost one of the five slots. The chosen app lives only in `useUiStore.variants` (the article switch, the case-file switch and the 3D object all read it): never keep a second copy in component state. A variant's text and image are keyed by **its own id** (`Work.projects.<id>`, `Case.<id>`, `assets-src/projects/<id>.png`), and an app id (not only a project id) is a valid `#case-<id>`. Every app's panel stays in the HTML (`hidden` on the others): do not render only the selected one. In `phone-pass` the frame, the card focus and the sky mood all derive from one spring (`selection`); the artifact is driven only through `setVariant` (never rebuilt). Details in `ARCHITECTURE.md` §13.
 - **Contact API (T32):** every visitor string is data. `lib/email.ts` escapes the HTML part and strips line breaks from headers; the route answers only generic statuses (the form picks the translated message by status code) and never returns nodemailer's `info`. The honeypot field `website` must stay in the DOM (bots fill it) but out of reach of people. The rate limit is per server instance — see `.env.example`.
-- **Bundle (T34):** `import * as z from "zod/mini"` (and even named imports of `zod/mini`) defeat tree-shaking in Turbopack and bundle ~50 locale files (~230 KB raw). The form therefore loads `validations/emailForm.ts` with `import()` on first focus; do not import it statically from client code. `npm run check:bundle` guards the initial JS and keeps `three` out of it. Measure with a production build only.
-- **Images (T31):** never edit `public/img/**` or `src/data/project-images.ts` by hand — drop the original in `assets-src/`, run `npm run optimize:images`. Components draw them with `items/Picture` (AVIF + WebP `<picture>`, intrinsic `width`/`height`); `next/image`'s optimiser is deliberately not used (they are already optimised). `sharp` is a runtime dependency: the OG route runs it at build time.
+- **Bundle (T34):** `import * as z from "zod/mini"` (and even named imports of `zod/mini`) defeat tree-shaking in Turbopack and bundle ~50 locale files (~230 KB raw). The form therefore loads `validations/emailForm.ts` with `import()` on first focus; do not import it statically from client code. `pnpm run check:bundle` guards the initial JS and keeps `three` out of it. Measure with a production build only.
+- **Images (T31):** never edit `public/img/**` or `src/data/project-images.ts` by hand — drop the original in `assets-src/`, run `pnpm run optimize:images`. Components draw them with `items/Picture` (AVIF + WebP `<picture>`, intrinsic `width`/`height`); `next/image`'s optimiser is deliberately not used (they are already optimised). `sharp` is a runtime dependency: the OG route runs it at build time.
 - **SEO (T30):** every absolute URL comes from `lib/site.ts` (`NEXT_PUBLIC_SITE_URL` → Vercel URL → localhost). The OG card lives under `/og/<locale>`, which `src/proxy.ts` must not prefix. Lighthouse's canonical audit fails when the built `NEXT_PUBLIC_SITE_URL` differs from the host you audit: build with the same origin you test.
 - **Text over the scene (T33):** axe cannot judge contrast over the live canvas; `node scripts/contrast-audit.mjs` does. Any new text that sits over the world must be run through it. The right-hand nav rail has no pane (T07 update): its labels rely on a dark `text-shadow` halo and a brighter idle colour, and only show on hover, so audit it with `--hover-rail`.
 - **Probes can leak, too (T34):** holding a WebGL context in a `Map`, returning an element from Playwright's `waitForFunction`, or leaving a CDP `Runtime.queryObjects` group open keeps canvases alive and looks like an app leak. Release them (see `scripts/perf-audit.mjs`).
+- **pnpm:** this repo uses pnpm 11 only: there is no `package-lock.json`, and an `npm install` would create a second lockfile that CI ignores. (1) **Settings live in `pnpm-workspace.yaml`**, not in `package.json` or `.npmrc` (that is where `overrides` went; `package.json` `overrides` is npm's field and pnpm does not read it). (2) **Dependency install scripts are denied by default and `strictDepBuilds` fails the install on an unreviewed one:** when a new dependency (or a bump) trips `ERR_PNPM_IGNORED_BUILDS`, decide in `allowBuilds` (`true`/`false`) instead of using `dangerouslyAllowAllBuilds`. The five current ones are `false` on purpose: native binaries ship prebuilt through optional packages and `sharp@0.35` has no install script. (3) **Forwarding arguments:** pnpm passes `--` through literally, so write `pnpm run start -p 3100`, never `pnpm run start -- -p 3100` (Next reads `-p` as the project directory and the server never starts). (4) `node_modules` is strict, so importing a package that is not in `package.json` usually fails to resolve even when another dependency pulled it in. Add it as a dependency. (5) Binaries: `pnpm exec <bin>` replaces `npx`.
 - **Tools that rewrite files:** a Turbopack build with a different `distDir` edits `tsconfig.json` (`include`); `git checkout tsconfig.json` afterwards. `pkill -f "<pattern>"` matches the shell that runs it — kill servers by PID.

@@ -105,11 +105,11 @@ Each artifact is a simple procedural object (primitives + 1 material/shader), li
 
 | Asset | Status | Destination |
 |---|---|---|
-| `public/img/projects/*.png` (10 files, up to 2.8 MB) | ✅ **Done (T31/T36):** the five in use are in `assets-src/projects/` (not served) and become AVIF + WebP variants in `public/img/projects/`; the five unreferenced ones (`address-tracker`, `card-form`, `multi-step-form`, `neonnest`, `space-tourism`) were deleted | `npm run optimize:images` after changing anything in `assets-src/` |
+| `public/img/projects/*.png` (10 files, up to 2.8 MB) | ✅ **Done (T31/T36):** the five in use are in `assets-src/projects/` (not served) and become AVIF + WebP variants in `public/img/projects/`; the five unreferenced ones (`address-tracker`, `card-form`, `multi-step-form`, `neonnest`, `space-tourism`) were deleted | `pnpm run optimize:images` after changing anything in `assets-src/` |
 | `public/img/profile-avatar.png` (1.4 MB) | ✅ kept (D8), now `assets-src/profile-avatar.png` → 176/264 px variants (3–8 KB) | — |
 | `public/icons/*.svg` (19) and `IconsProvider` | ✅ the SVGs were deleted (the technology chips are text); `IconsProvider` keeps the 8 UI icons | — |
 | `public/{file,globe,next,vercel,window}.svg` | ✅ removed | — |
-| Favicon/PWA icons | ✅ `src/app/icon.svg`, `apple-icon.png`, `public/pwa/icon-*.png` (one mark, `npm run generate:icons`) | ⚑ approve the design |
+| Favicon/PWA icons | ✅ `src/app/icon.svg`, `apple-icon.png`, `public/pwa/icon-*.png` (one mark, `pnpm run generate:icons`) | ⚑ approve the design |
 | OG image | ✅ generated per language at `/og/en`, `/og/pt` (62 KB) | ⚑ approve the design |
 
 ## 6. Translation rules

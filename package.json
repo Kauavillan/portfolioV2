@@ -2,6 +2,7 @@
   "name": "kvnportfolio",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@11.8.0",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
@@ -44,9 +45,5 @@
     "sass": "^1.89.2",
     "typescript": "^5",
     "vitest": "^5.1.1"
-  },
-  "overrides": {
-    "@types/react": "19.2.8",
-    "@types/react-dom": "19.2.3"
   }
 }

@@ -4,7 +4,7 @@
 //   public/pwa/icon-512.png      512×512  (manifest, purpose "any")
 //   public/pwa/icon-maskable-512.png      (manifest, purpose "maskable", full-bleed)
 //
-// Run `npm run generate:icons` after changing the mark. Needs `sharp`.
+// Run `pnpm run generate:icons` after changing the mark. Needs `sharp`.
 
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";

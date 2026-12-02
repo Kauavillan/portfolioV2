@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Bundle budget (T34): run after `npm run build`.
+// Bundle budget (T34): run after `pnpm run build`.
 //
 //   · the JS a modern browser downloads for the first paint ("initial") stays
 //     under INITIAL_GZIP_KB;
@@ -30,7 +30,7 @@ const AUDIO_GRAPH_GZIP_KB = 10;
 const expectNoWorld = process.argv.includes("--expect-no-world");
 
 if (!existsSync(path.join(next, "static/chunks"))) {
-  console.error("No build found: run `npm run build` first.");
+  console.error("No build found: run `pnpm run build` first.");
   process.exit(1);
 }
 

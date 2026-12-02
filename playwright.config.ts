@@ -1,9 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// e2e runs against a PRODUCTION build (`npm run build` first): `next start` is
+// e2e runs against a PRODUCTION build (`pnpm run build` first): `next start` is
 // what visitors get, and `next dev` (StrictMode, HMR) would only add noise.
 //
-//   npm run build && npm run test:e2e
+//   pnpm run build && pnpm run test:e2e
 //
 // Env knobs:
 //   PW_PORT     port of the server (default 3100)
@@ -56,7 +56,8 @@ export default defineConfig({
   webServer: process.env.PW_BASE_URL
     ? undefined
     : {
-        command: `npm run start -- -p ${port}`,
+        // No `--` before `-p`: pnpm forwards it literally and `next start` would read `-p` as the project dir.
+        command: `pnpm run start -p ${port}`,
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

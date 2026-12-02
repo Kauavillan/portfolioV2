@@ -205,7 +205,7 @@ Every scene implements `dispose()`; `util/dispose.ts` walks `scene.traverse` and
 
 | Metric | Target | Measured (2026-11-24, production build) |
 |---|---|---|
-| Initial route JS (without the engine) | ≤ ~230 KB gzip — **enforced in CI** by `npm run check:bundle` | **219.8 KB** (was 290.8 before the zod/icons work; the `noModule` polyfill is not counted) |
+| Initial route JS (without the engine) | ≤ ~230 KB gzip — **enforced in CI** by `pnpm run check:bundle` | **219.8 KB** (was 290.8 before the zod/icons work; the `noModule` polyfill is not counted) |
 | Engine chunks | loaded **only after idle**; bloom only on tier high | 164 KB (three 62.6 + engine ≈ 101); audio graph 2.5 KB; none in the initial bundle (the check fails the build otherwise); kill-switch build emits none |
 | LCP (mobile, slow 4G, 4× CPU) | ≤ 2.5 s — the 1st paint must be text, never the canvas | **1.6–2.2 s** with the throttling applied; Chrome-observed 56–184 ms; Lighthouse's *simulated* LCP says 4.2 s (a model artefact, see PERFORMANCE §4) |
 | CLS | ≤ 0.1 | **0.000–0.005** |
@@ -409,3 +409,18 @@ Two products too alike to spend two of the five featured slots on (Saideira grew
 Adding another grouped app is data only: a `variants` entry, its i18n keys and (optionally) an image in `assets-src/`. Pass its colors through `ArtifactOptions.variants` and implement `setVariant` in the artifact if a different kind than `phone-pass` should show more than one app (the other four ignore it).
 
 Initial route JS after this change: **220.6 KB gzip** (§9 budget 230); the lazy world chunks are 166.2 KB (budget 180).
+
+### After M5: npm → pnpm (tooling change, 2026-12-01)
+
+The package manager is now **pnpm 11**. No dependency or version changed: `pnpm import` converted `package-lock.json` (every resolved version was compared; the only difference is below) and a clean `pnpm install --frozen-lockfile` reproduces it. Lint, typecheck, the 160 unit tests, `check:i18n`, the production build and `check:bundle` pass unchanged (initial JS 220.7 KB, lazy world 166.2 KB), and `optimize:images` regenerates byte-identical files, so `sharp` loads under pnpm's layout.
+
+| | Before | Now | Why |
+|---|---|---|---|
+| Lockfile | `package-lock.json` | `pnpm-lock.yaml` (`package-lock.json` deleted) | one lockfile; CI's cache key and the Playwright browser cache hash it |
+| Version pin | none | `"packageManager": "pnpm@11.8.0"`; CI uses `pnpm/action-setup@v6`, which reads it | the same pnpm locally and in CI |
+| `overrides` (`@types/react`, `@types/react-dom`) | `package.json` | `pnpm-workspace.yaml` | pnpm 11 reads settings only from there; the npm field is ignored |
+| Install scripts | ran for everything | denied unless approved in `allowBuilds`; `@parcel/watcher`, `@swc/core`, `fsevents`, `sharp` (Next's optional 0.34), `unrs-resolver` set to `false` | pnpm blocks them by default and `strictDepBuilds` fails an unreviewed one. None is needed: binaries ship prebuilt through optional packages |
+| `npx x` / `npm run x -- args` | | `pnpm exec x` / `pnpm run x args` | pnpm forwards `--` literally; `playwright.config.ts` starts the server with `pnpm run start -p <port>` |
+| `@swc/helpers@0.5.24` | `optional`/`peer` entry added in T01 so `npm ci` stops failing | none | that was an npm resolver workaround for `next-intl`'s optional `@swc/core`; pnpm resolves it without the entry and nothing the site builds or runs needs it (build, tests and bundle check are green) |
+
+The task logs under `tasks/` and the T01 notes in `GAP-ANALYSIS.md` still describe npm commands: they record what was done at the time and were left as written.

@@ -25,18 +25,21 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      # pnpm first: setup-node's `cache: pnpm` needs the binary. The version comes
+      # from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run typecheck
       # i18n parity and data coverage run inside the unit tests as well.
-      - run: npm test
-      - run: npm run build
+      - run: pnpm test
+      - run: pnpm run build
       # Initial JS budget, and `three` must stay out of it (T34).
-      - run: npm run check:bundle
+      - run: pnpm run check:bundle
 
   e2e:
     name: End-to-end (Playwright, Chromium)
@@ -44,20 +47,23 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      # pnpm first: setup-node's `cache: pnpm` needs the binary. The version comes
+      # from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run build
       # Software WebGL (SwiftShader) in CI; the `no-webgl` specs do not depend on it.
-      - run: npx playwright test
+      - run: pnpm exec playwright test
         env:
           CI: "true"
       - uses: actions/upload-artifact@v4

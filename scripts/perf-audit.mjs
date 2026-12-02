@@ -11,7 +11,7 @@
 //      must not grow.
 //   3. A hidden tab must stop drawing.
 //
-//   npm run build && npx next start -p 3100 &
+//   pnpm run build && pnpm exec next start -p 3100 &
 //   node scripts/perf-audit.mjs [--url http://localhost:3100] [--profile desktop-gpu,mobile-4x] [--leaks] [--hidden]
 //
 // Env: PW_CHANNEL=chrome (installed Chrome instead of Playwright Chromium),
